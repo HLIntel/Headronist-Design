@@ -33,5 +33,32 @@
     "source": "contracts/navigation.v1.json",
     "noPlaceholderDestinations": true
   },
+  "proofs": {
+    "registry": {
+      "proves": "every declared route points to existing files and every alias resolves",
+      "does_not_prove": "CSS validity, rendered layout, or runtime interaction",
+      "closed_by": "qualityGate + verify --rendered"
+    },
+    "staticSurface": {
+      "proves": "token var resolution, line-height floor, headline length, and viewport meta presence in source HTML/CSS",
+      "does_not_prove": "computed cascade, viewport overflow under wrapping, actual painted contrast, or focus flow",
+      "closed_by": "verify --rendered"
+    },
+    "composition": {
+      "proves": "advisory warning counts on card repetition, badge repetition, and heading length",
+      "does_not_prove": "rendered visual hierarchy or typography fit",
+      "closed_by": "rendered visual inspection and human review"
+    },
+    "hygiene": {
+      "proves": "tracked source and documentation contain no personal paths, broken local links, or secret prefixes",
+      "does_not_prove": "git history or binary image metadata",
+      "closed_by": "repository secret scanner before public release"
+    },
+    "renderedDom": {
+      "proves": "clientWidth overflow <= 1px, interactive target size >= 44px, and planted-defect detection across viewports",
+      "does_not_prove": "aesthetic judgment or subjective brand alignment",
+      "closed_by": "human visual sign-off"
+    }
+  },
   "compatibility": "additive v10-v13; no silent replacement"
 }

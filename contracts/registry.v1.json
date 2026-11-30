@@ -106,6 +106,13 @@
       "examples/dashboard.html",
       "docs/QUICK-CREATE.md"
     ],
+    "multiview": [
+      "foundations/tokens.css",
+      "components/primitives/dashboard.css",
+      "components/primitives/multiview.css",
+      "components/navigation/views.js",
+      "examples/workspace.html"
+    ],
     "gallery": [
       "contracts/scenarios.v1.json",
       "engines/imagery/prompt.py"
@@ -185,6 +192,8 @@
     ],
     "qualityGate": [
       "headronist/quality_gate.py",
+      "headronist/receipt.py",
+      "headronist/verify.py",
       "tests/test_quality_gate.py",
       "docs/QUALITY-FLOW.md",
       "headronist/hygiene.py"
@@ -295,7 +304,10 @@
     "visual_capture": "visualInspection",
     "assets": "assetSourcing",
     "asset_sourcing": "assetSourcing",
-    "image_sources": "assetSourcing"
+    "image_sources": "assetSourcing",
+    "workbench": "multiview",
+    "views": "multiview",
+    "drawer": "multiview"
   },
   "status": {
     "visualGeneration": "prompt-brief-only-no-provider-call",
@@ -319,6 +331,7 @@
     "docs": "guidance",
     "stream": "guidance",
     "dashboard": "implemented-blocks-static",
+    "multiview": "implemented",
     "gallery": "partial",
     "navigation": "implemented",
     "visualQuality": "static-validation-verified",

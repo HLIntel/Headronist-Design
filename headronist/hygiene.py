@@ -1,4 +1,4 @@
-"""Offline checks for local Markdown links and accidental personal paths."""
+"""Offline checks for local Markdown links, personal paths, and secret patterns."""
 import json
 import re
 from pathlib import Path
@@ -6,19 +6,36 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 LINK = re.compile(r"\]\(([^)]+)\)")
-PERSONAL_PATH = re.compile(r"(?:/Users/|/home/)[^/\s]+/")
+PERSONAL_PATH = re.compile(r"(?:/Users/|/home/)[A-Za-z0-9._-]+/")
+SECRET_PREFIX = re.compile(r"(?:sk_live_[0-9a-zA-Z]{16,}|ghp_[0-9a-zA-Z]{20,}|AIza[0-9A-Za-z_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)")
 
 
 def audit(root=ROOT):
-    files = [root / "README.md", root / "AGENTS.md"]
-    files += sorted((root / "docs").glob("*.md"))
-    files += sorted((root / "assets").rglob("*.md"))
+    md_files = []
+    for candidate in (root / "README.md", root / "AGENTS.md", root / "CLAUDE.md"):
+        if candidate.is_file():
+            md_files.append(candidate)
+    md_files += sorted((root / "docs").glob("*.md"))
+    md_files += sorted((root / "assets").rglob("*.md"))
+    scan_dirs = ("contracts", "foundations", "components", "engines", "examples", "headronist")
+    source_files = []
+    for folder in scan_dirs:
+        base = root / folder
+        if base.is_dir():
+            for ext in ("*.json", "*.css", "*.js", "*.html", "*.py"):
+                source_files += sorted(base.rglob(ext))
+    all_files = sorted(set(md_files + source_files))
+    md_set = set(md_files)
     errors = []
-    for path in files:
+    for path in all_files:
         text = path.read_text(encoding="utf-8")
         rel = path.relative_to(root).as_posix()
         if PERSONAL_PATH.search(text):
             errors.append({"file": rel, "kind": "personal-path"})
+        if path.name != "hygiene.py" and SECRET_PREFIX.search(text):
+            errors.append({"file": rel, "kind": "secret-pattern"})
+        if path not in md_set:
+            continue
         for raw in LINK.findall(text):
             target = raw.strip().split()[0].strip("<>")
             parsed = urlsplit(target)
@@ -27,8 +44,12 @@ def audit(root=ROOT):
             destination = (path.parent / unquote(parsed.path)).resolve()
             if not destination.is_relative_to(root.resolve()) or not destination.exists():
                 errors.append({"file": rel, "kind": "invalid-local-link", "target": target})
-    return {"ok": not errors, "filesChecked": len(files), "errors": errors,
-            "scope": "markdown local paths and personal home paths; no anchors, binary metadata, git history or secret detection"}
+    return {
+        "ok": not errors,
+        "filesChecked": len(all_files),
+        "errors": errors,
+        "scope": "markdown links plus personal paths and secret patterns across tracked sources; not git history or binary metadata",
+    }
 
 
 def main():

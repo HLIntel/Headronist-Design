@@ -565,6 +565,23 @@
         "js",
         "css"
       ]
+    },
+    "multiview": {
+      "label": "Multi-view workbench and drawer",
+      "group": "experience",
+      "priority": 25,
+      "tags": [
+        "multiview",
+        "workbench",
+        "views",
+        "drawer",
+        "states"
+      ],
+      "outputs": [
+        "html",
+        "css",
+        "js"
+      ]
     }
   },
   "groups": {

@@ -5,29 +5,60 @@ from pathlib import Path
 from . import registry
 
 CATALOG = Path(__file__).resolve().parents[1] / "contracts/catalog.v1.json"
+_CACHE = {"key": None, "groups": None, "entries": None}
+
+
+def _index():
+    reg = registry.load()
+    c_stat = CATALOG.stat()
+    r_stat = registry.REGISTRY.stat()
+    key = (c_stat.st_mtime_ns, c_stat.st_size, r_stat.st_mtime_ns, r_stat.st_size)
+    if _CACHE["key"] != key:
+        catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+        alias_map = {}
+        for alias, target in reg["aliases"].items():
+            alias_map.setdefault(target, []).append(alias)
+        entries = []
+        for route_id, paths in reg["routes"].items():
+            meta = catalog["routes"].get(route_id, {})
+            aliases = alias_map.get(route_id, ())
+            hay = " ".join([route_id, meta.get("label", ""), " ".join(meta.get("tags", ())), " ".join(aliases)]).lower()
+            entries.append((
+                meta.get("priority", 99),
+                route_id,
+                hay,
+                meta.get("group", "other"),
+                {
+                    "id": route_id,
+                    "label": meta.get("label", route_id),
+                    "group": meta.get("group", "other"),
+                    "priority": meta.get("priority", 99),
+                    "status": reg["status"].get(route_id, "unspecified"),
+                    "files": len(paths),
+                    "tags": meta.get("tags", []),
+                },
+            ))
+        entries.sort(key=lambda item: (item[0], item[1]))
+        _CACHE["groups"] = frozenset(catalog["groups"])
+        _CACHE["entries"] = tuple(entries)
+        _CACHE["key"] = key
+    return _CACHE["groups"], _CACHE["entries"]
+
 
 def discover(query="", group=None, limit=12):
-    if not isinstance(query, str) or len(query)>120:
+    if not isinstance(query, str) or len(query) > 120:
         raise ValueError("Invalid query")
-    if not isinstance(limit,int) or not 1<=limit<=50:
+    if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 50:
         raise ValueError("Invalid limit")
-    catalog=json.loads(CATALOG.read_text(encoding="utf-8"))
-    reg=registry.load()
-    if group is not None and group not in catalog["groups"]:
+    groups, entries = _index()
+    if group is not None and group not in groups:
         raise ValueError("Invalid group")
-    terms=query.lower().split()
-    result=[]
-    for key,paths in reg["routes"].items():
-        meta=catalog["routes"].get(key,{})
-        if group and meta.get("group")!=group: continue
-        aliases = [alias for alias, target in reg["aliases"].items() if target == key]
-        hay=" ".join([key,meta.get("label","")," ".join(meta.get("tags",[]))," ".join(aliases)]).lower()
-        if any(term not in hay for term in terms): continue
-        result.append({"id":key,"label":meta.get("label",key),"group":meta.get("group","other"),
-                       "priority":meta.get("priority",99),"status":reg["status"].get(key,"unspecified"),
-                       "files":len(paths),"tags":meta.get("tags",[])})
-    result.sort(key=lambda x:(x["priority"],x["id"]))
-    return {"version":"1","total":len(result),"results":result[:limit],"truncated":len(result)>limit}
+    terms = query.lower().split()
+    result = [
+        item for _, _, hay, item_group, item in entries
+        if (group is None or item_group == group) and all(term in hay for term in terms)
+    ]
+    return {"version": "1", "total": len(result), "results": result[:limit], "truncated": len(result) > limit}
 
 def main():
     parser=argparse.ArgumentParser()
