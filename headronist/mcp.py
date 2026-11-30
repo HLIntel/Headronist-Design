@@ -1,7 +1,7 @@
 """Minimal stateless MCP JSON-RPC dispatch. No SDK, network, or writes."""
 import json
 from pathlib import Path
-from . import discover, registry, intake, assets, visuals, composition
+from . import discover, registry, intake, assets, visuals, composition, quality_gate, receipt
 
 INTAKE_SCHEMA = json.loads(
     (Path(__file__).resolve().parent.parent / "contracts/intake.v1.schema.json").read_text(encoding="utf-8")
@@ -87,6 +87,32 @@ TOOLS = [
             "type": "object",
             "properties": {"html": {"type": "string"}},
             "required": ["html"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "design_quality_check",
+        "description": "Execute static HTML/CSS quality checks (headline length, tap-target floor, body line-height, viewport meta, contrast).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "html": {"type": "string"},
+                "css": {"type": "string"},
+                "foreground": {"type": "string"},
+                "background": {"type": "string"},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "design_verify_receipt",
+        "description": "Verify a Headronist verification receipt purely from its own bytes and canonical digests.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "receipt": {"type": "object"},
+            },
+            "required": ["receipt"],
             "additionalProperties": False,
         },
     },
@@ -203,6 +229,26 @@ def dispatch(message):
                 if not isinstance(args.get("html"), str):
                     raise ValueError("html required")
                 data = composition.analyze(args["html"])
+            elif name == "design_quality_check":
+                html = args.get("html")
+                css = args.get("css", "")
+                fg = args.get("foreground")
+                bg = args.get("background")
+                if html is None and fg is None and bg is None:
+                    data = quality_gate.audit()
+                else:
+                    data = {"ok": True, "errors": []}
+                    if html is not None:
+                        surface = quality_gate.check_html_surface("input.html", html, css)
+                        data["surface"] = surface
+                        data["errors"].extend(surface["errors"])
+                        data["ok"] = not data["errors"]
+                    if (fg is None) != (bg is None):
+                        raise ValueError("foreground and background must both be provided")
+                    if fg is not None:
+                        data["contrast"] = quality_gate.contrast(fg, bg)
+            elif name == "design_verify_receipt":
+                data = receipt.verify_receipt(args["receipt"])
             else:
                 raise ValueError("Unknown tool")
             result = {"content": [{"type": "text", "text": json.dumps(data, sort_keys=True, separators=(",", ":"))}], "isError": False}

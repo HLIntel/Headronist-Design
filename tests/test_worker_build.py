@@ -17,7 +17,9 @@ class WorkerBuildTest(unittest.TestCase):
             probe = "import json;from headronist import mcp;print(json.dumps(mcp.dispatch({'jsonrpc':'2.0','id':1,'method':'tools/list'})))"
             out = subprocess.run([sys.executable, "-c", probe], cwd=dist, capture_output=True, text=True, check=True)
             names = [tool["name"] for tool in json.loads(out.stdout)["result"]["tools"]]
-            self.assertEqual(len(names), 7)
+            self.assertEqual(len(names), 9)
+            self.assertIn("design_quality_check", names)
+            self.assertIn("design_verify_receipt", names)
             self.assertTrue(all(name.startswith("design_") for name in names))
 
 

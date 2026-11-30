@@ -10,6 +10,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "contracts" / "asset-sources.v1.json"
+_CATALOG_CACHE = {"key": None, "data": None}
+
+
+def _load_catalog():
+    stat = CATALOG.stat()
+    key = (str(CATALOG), stat.st_mtime_ns, stat.st_size)
+    if _CATALOG_CACHE["key"] != key:
+        _CATALOG_CACHE["data"] = json.loads(CATALOG.read_text(encoding="utf-8"))
+        _CATALOG_CACHE["key"] = key
+    return _CATALOG_CACHE["data"]
 
 KEYWORDS = {
     "abstract": ("abstract", "network", "trust", "infrastructure", "ai", "agent", "security", "data center"),
@@ -34,7 +44,7 @@ def recommend(intent, kind="auto", offline=True, allow_placeholders=False):
         kind = classify(intent)
     aliases = {"hero": "abstract", "photo": "editorial-photo", "illustration": "illustration", "background": "texture", "placeholder": "placeholder"}
     kind = aliases.get(kind, kind)
-    catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    catalog = _load_catalog()
     matches = []
     for source_id, source in catalog["sources"].items():
         if kind not in source["bestFor"] and not (kind == "product-ui" and "diagram" in source["bestFor"]):

@@ -16,7 +16,7 @@ class QualityGateTests(unittest.TestCase):
   self.assertEqual(result["verified"],"static-surface-checks-executed")
   self.assertEqual(result["errors"],[])
   self.assertTrue(result["ok"])
-  for name in ("dashboard.html","hero-workflows.html","visual-system.html","website.html"):
+  for name in ("dashboard.html","hero-workflows.html","visual-system.html","website.html","workspace.html"):
    self.assertIn(name,result["surfaceChecks"]["examples"])
    self.assertIn("headline-length",result["surfaceChecks"]["examples"][name])
   self.assertGreaterEqual(min(result["surfaceChecks"]["bodyLineHeights"].values()),1.4)

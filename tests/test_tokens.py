@@ -14,6 +14,9 @@ BOUND_CSS = [
     "components/primitives/web.css",
     "components/primitives/hero.css",
     "components/primitives/blocks.css",
+    "components/primitives/dashboard.css",
+    "components/primitives/multiview.css",
+    "components/navigation/nav.css",
 ]
 
 

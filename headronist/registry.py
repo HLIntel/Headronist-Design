@@ -7,9 +7,16 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "contracts/registry.v1.json"
+_CACHE = {"key": None, "data": None}
+
 
 def load():
-    return json.loads(REGISTRY.read_text(encoding="utf-8"))
+    stat = REGISTRY.stat()
+    key = (str(REGISTRY), stat.st_mtime_ns, stat.st_size)
+    if _CACHE["key"] != key:
+        _CACHE["data"] = json.loads(REGISTRY.read_text(encoding="utf-8"))
+        _CACHE["key"] = key
+    return _CACHE["data"]
 
 def resolve(name, registry):
     name = registry["aliases"].get(name, name)
