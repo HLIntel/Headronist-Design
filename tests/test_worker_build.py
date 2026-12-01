@@ -21,6 +21,17 @@ class WorkerBuildTest(unittest.TestCase):
             self.assertIn("design_quality_check", names)
             self.assertIn("design_verify_receipt", names)
             self.assertTrue(all(name.startswith("design_") for name in names))
+            check = """from headronist.mcp import dispatch
+def call(arguments):
+    return dispatch({"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                     "params": {"name": "design_quality_check", "arguments": arguments}})["result"]
+import json
+empty = call({})
+assert empty["isError"] and "full checkout" in empty["content"][0]["text"]
+pair = call({"foreground": "#ffffff", "background": "#000000"})
+assert not pair["isError"] and json.loads(pair["content"][0]["text"])["contrast"] == 21
+"""
+            subprocess.run([sys.executable, "-c", check], cwd=dist, check=True)
 
 
 if __name__ == "__main__":

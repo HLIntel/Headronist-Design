@@ -10,37 +10,37 @@ INTAKE_SCHEMA = json.loads(
 TOOLS = [
     {
         "name": "design_discover",
-        "description": "Search compact Headronist design routes.",
+        "description": "Search the local catalog by route ID, label, alias or tags. Returns priority-ordered matches, total and truncation flag. Pass a result ID to design_inspect for its source paths.",
         "inputSchema": {
             "type": "object",
-            "properties": {"query": {"type": "string"}, "group": {"type": "string"}, "limit": {"type": "integer"}},
+            "properties": {"query": {"description": "Space-separated terms that must all match, ignoring case. Empty lists all routes.", "type": "string"}, "group": {"description": "Catalog group, such as experience or automation. Omit to search every group.", "type": "string"}, "limit": {"description": "Maximum matches to return, from 1 to 50. Defaults to 12.", "type": "integer"}},
             "additionalProperties": False,
         },
     },
     {
         "name": "design_inspect",
-        "description": "Inspect one design route and required source paths.",
+        "description": "Resolve a known route ID or alias to its canonical paths, status and design policy. Use design_discover first when you only have keywords.",
         "inputSchema": {
             "type": "object",
-            "properties": {"route": {"type": "string"}},
+            "properties": {"route": {"description": "Registered route ID or alias, such as multiview.", "type": "string"}},
             "required": ["route"],
             "additionalProperties": False,
         },
     },
     {
         "name": "design_intake",
-        "description": "Route a structured design task without executing it.",
+        "description": "Map a structured design brief to recommended routes and source paths. Use this when the task and target are known. The caller implements and reviews the design.",
         "inputSchema": INTAKE_SCHEMA,
     },
     {
         "name": "design_recommend_assets",
-        "description": "Recommend local and curated visual assets for a given design intent.",
+        "description": "Select asset sources for a design brief. Returns candidate sources, licensing notes and selection guidance from the local catalog. No assets are downloaded.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "intent": {"type": "string"},
-                "kind": {"type": "string"},
-                "offline": {"type": "boolean"},
+                "intent": {"description": "Describe the subject and intended use in 1 to 600 characters.", "type": "string"},
+                "kind": {"description": "Asset category or alias such as photo, hero or product-ui. Defaults to auto classification.", "type": "string"},
+                "offline": {"description": "Defaults to true. Set false to include catalog entries for online sources.", "type": "boolean"},
             },
             "required": ["intent"],
             "additionalProperties": False,
@@ -48,19 +48,19 @@ TOOLS = [
     },
     {
         "name": "design_visual_prompt",
-        "description": "Build a structured prompt brief for image generation or visual design.",
+        "description": "Prepare an image brief with prompt text, composition constraints and reference notes for a separate image provider. Returns the brief without generating an image.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "kind": {"type": "string"},
-                "intent": {"type": "string"},
-                "audience": {"type": "string"},
-                "palette": {"type": "string"},
-                "aspect_ratio": {"type": "string"},
-                "style": {"type": "string"},
-                "text": {"type": "array", "maxItems": 8, "items": {"type": "string", "maxLength": 120}},
-                "references": {"type": "array", "maxItems": 5, "items": {"type": "string", "maxLength": 300}},
-                "constraints": {"type": "array", "maxItems": 12, "items": {"type": "string", "maxLength": 300}},
+                "kind": {"description": "Visual type: hero, background, illustration, diagram, logo, social or icon.", "type": "string"},
+                "intent": {"description": "Describe the subject and desired outcome in 4 to 1200 characters.", "type": "string"},
+                "audience": {"description": "Intended viewer. Defaults to general.", "type": "string"},
+                "palette": {"description": "Color direction. Defaults to brand.", "type": "string"},
+                "aspect_ratio": {"description": "Canvas ratio: 1:1, 4:5, 9:16, 16:9 (default), 3:2 or 21:9.", "type": "string"},
+                "style": {"description": "Art direction for the brief.", "type": "string"},
+                "text": {"description": "Exact strings to retain in the brief.", "type": "array", "maxItems": 8, "items": {"type": "string", "maxLength": 120}},
+                "references": {"description": "Reference notes supplied as text. Links are not fetched.", "type": "array", "maxItems": 5, "items": {"type": "string", "maxLength": 300}},
+                "constraints": {"description": "Creative requirements such as crop or reserved space.", "type": "array", "maxItems": 12, "items": {"type": "string", "maxLength": 300}},
             },
             "required": ["kind", "intent"],
             "additionalProperties": False,
@@ -68,13 +68,13 @@ TOOLS = [
     },
     {
         "name": "design_graph_guidance",
-        "description": "Recommend chart and data graphic encodings based on data shape and analytical purpose.",
+        "description": "Choose a chart encoding for a data shape and analytical goal. Returns a chart brief for the caller to render.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "data_shape": {"type": "string", "enum": list(visuals.DATA_SHAPES)},
-                "purpose": {"type": "string"},
-                "audience": {"type": "string", "enum": list(visuals.AUDIENCES)},
+                "data_shape": {"description": "Structure of the data to visualize.", "type": "string", "enum": list(visuals.DATA_SHAPES)},
+                "purpose": {"description": "Analytical question or comparison goal. Defaults to comparison.", "type": "string"},
+                "audience": {"description": "Intended reader. Defaults to general.", "type": "string", "enum": list(visuals.AUDIENCES)},
             },
             "required": ["data_shape"],
             "additionalProperties": False,
@@ -82,41 +82,43 @@ TOOLS = [
     },
     {
         "name": "design_composition_check",
-        "description": "Advisory HTML composition analysis against anti-patterns (card walls, badge clutter, run-on headings).",
+        "description": "Review supplied HTML for composition patterns such as repeated cards and competing headings. Returns advisory findings. Use design_quality_check for static surface and contrast checks.",
         "inputSchema": {
             "type": "object",
-            "properties": {"html": {"type": "string"}},
+            "properties": {"html": {"description": "HTML source to inspect, supplied inline.", "type": "string"}},
             "required": ["html"],
             "additionalProperties": False,
         },
     },
     {
         "name": "design_quality_check",
-        "description": "Execute static HTML/CSS quality checks (headline length, tap-target floor, body line-height, viewport meta, contrast).",
+        "description": "Check supplied HTML and CSS for static surface issues, or supply a foreground/background pair for contrast. In a full checkout, empty arguments audit the design catalog and examples. Browser rendering requires a separate check.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "html": {"type": "string"},
-                "css": {"type": "string"},
-                "foreground": {"type": "string"},
-                "background": {"type": "string"},
+                "html": {"description": "Inline HTML for the surface check.", "type": "string"},
+                "css": {"description": "Inline CSS to inspect with html.", "type": "string"},
+                "foreground": {"description": "Opaque #RRGGBB foreground. Supply with background.", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
+                "background": {"description": "Opaque #RRGGBB background. Supply with foreground.", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
             },
             "additionalProperties": False,
         },
     },
     {
         "name": "design_verify_receipt",
-        "description": "Verify a Headronist verification receipt purely from its own bytes and canonical digests.",
+        "description": "Check the internal consistency of a Headronist design receipt and its canonical digests. Returns ok and findings. Use for design receipts; signer identity and fresh execution require separate evidence.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "receipt": {"type": "object"},
+                "receipt": {"description": "Complete Headronist design receipt JSON object, including checks, verdict and digests.", "type": "object"},
             },
             "required": ["receipt"],
             "additionalProperties": False,
         },
     },
 ]
+
+READ_ONLY_ANNOTATIONS = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}
 
 TOOL_SCHEMAS = {tool["name"]: tool["inputSchema"] for tool in TOOLS}
 
@@ -173,7 +175,7 @@ def dispatch(message):
         elif method == "ping":
             result = {}
         elif method == "tools/list":
-            result = {"tools": TOOLS}
+            result = {"tools": [dict(tool, annotations=READ_ONLY_ANNOTATIONS) for tool in TOOLS]}
         elif method == "tools/call":
             params = message.get("params", {})
             if not isinstance(params, dict):
@@ -234,7 +236,11 @@ def dispatch(message):
                 css = args.get("css", "")
                 fg = args.get("foreground")
                 bg = args.get("background")
-                if html is None and fg is None and bg is None:
+                if "css" in args and html is None:
+                    raise ValueError("css requires html")
+                if not args:
+                    if not (quality_gate.ROOT / "examples").is_dir():
+                        raise ValueError("Repository audit requires a full checkout; supply HTML or a color pair here.")
                     data = quality_gate.audit()
                 else:
                     data = {"ok": True, "errors": []}
