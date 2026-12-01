@@ -19,6 +19,11 @@ Configure an MCP-capable agent to launch this command from the repository root. 
 - `design_graph_guidance`: Recommend chart and data graphic encodings based on data shape and purpose.
 - `design_composition_check`: Advisory HTML composition analysis against anti-patterns (card walls, badge clutter, run-on headings).
 
+- `design_quality_check`: Check static HTML/CSS or a supplied foreground and background pair.
+- `design_verify_receipt`: Check a Headronist design receipt’s internal consistency and evidence digests.
+
+For a workbench with projects, agent runs and receipts, search for `multiview` with `design_discover`, then pass the route ID to `design_inspect`. Review the rendered interface separately for keyboard focus and narrow layouts. A design receipt records design checks. Use Headron’s verification tools for software change evidence.
+
 Clients can use `tools/list` for the input schemas. Calls reject unknown fields and invalid types; `design_intake` uses the canonical bounded intake schema. The visual prompt tool also accepts bounded `text`, `references`, and `constraints` arrays. These fields are creative brief inputs, not instructions to fetch references or invoke an image provider.
 
 ## Cloud deployment
@@ -36,7 +41,7 @@ python3 worker/build.py          # copies headronist/*.py and contracts/*.json i
 cd worker && npx wrangler deploy
 ```
 
-`worker/dist` is derived, so never edit or commit it. `tests/test_worker_build.py` checks that the bundle dispatches all seven tools.
+`worker/dist` is derived, so never edit or commit it. `tests/test_worker_build.py` checks that the bundle dispatches design tools.
 
 ## Chat and cloud client integration
 

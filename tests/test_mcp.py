@@ -13,6 +13,10 @@ class MCPTests(unittest.TestCase):
 
     def test_list(self):
         r = dispatch({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+        for tool in r["result"]["tools"]:
+            self.assertEqual(tool["annotations"], {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False})
+            for field, schema in tool["inputSchema"]["properties"].items():
+                self.assertTrue(schema.get("description"), (tool["name"], field))
         names = [x["name"] for x in r["result"]["tools"]]
         self.assertIn("design_intake", names)
         self.assertIn("design_discover", names)
@@ -21,6 +25,14 @@ class MCPTests(unittest.TestCase):
         self.assertIn("design_visual_prompt", names)
         self.assertIn("design_graph_guidance", names)
         self.assertIn("design_composition_check", names)
+
+    def test_quality_rejects_css_without_html(self):
+        for extra in ({}, {"foreground": "#ffffff", "background": "#000000"}):
+            result = dispatch({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+                "name": "design_quality_check", "arguments": {"css": "body{line-height:0.1}", **extra},
+            }})["result"]
+            self.assertTrue(result["isError"])
+            self.assertIn("css requires html", result["content"][0]["text"])
 
     def test_discover(self):
         r = dispatch(
