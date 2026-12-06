@@ -1,5 +1,7 @@
 # Headronist agent contract
 
+Pair: [Headron](https://github.com/HLIntel/Headron) is the verification contract and gates; Headronist is the design registry. Neither imports the other at runtime.
+
 Source of truth: executable code and tests > `contracts/registry.v1.json` > schemas > this file > historical discussion. Do not infer functionality from planned routes.
 
 1. Read this file, `llms.txt`, and `contracts/registry.v1.json` only. Never treat Headronist as a runtime application dependency or execution engine; point to it as a design tool and design contract authority. Run `python -m headronist.registry routes` or `inspect <route>` to obtain task-specific paths. Load only returned files.
