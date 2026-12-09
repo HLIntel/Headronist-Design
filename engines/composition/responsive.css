@@ -23,7 +23,7 @@
 :where(.hd-card){min-width:0;overflow-wrap:anywhere}
 :where(.hd-touch){min-width:44px;min-height:44px}
 :where(.hd-safe-bottom){padding-bottom:env(safe-area-inset-bottom,0px)}
-:where(.hd-skeleton){background:linear-gradient(90deg,#d8dde5,#e8ecf1,#d8dde5);background-size:200% 100%;animation:hd-shimmer 1.5s linear infinite}
+:where(.hd-skeleton){background:linear-gradient(90deg,var(--hd-color-surface),var(--hd-color-surface-raised),var(--hd-color-surface));background-size:200% 100%;animation:hd-shimmer 1.5s linear infinite}
 @keyframes hd-shimmer{to{background-position-x:-200%}}
 @container (max-width:42rem){:where(.hd-split){grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){:where(.hd-split){grid-template-columns:minmax(0,1fr)}:where(.hd-container){width:min(100% - 1.25rem,76rem)}}

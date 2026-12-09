@@ -29,3 +29,4 @@
 :where(.hd-comparison-table [data-hd-best]::after){content:" (best)";color:var(--hd-color-accent);font-weight:600}
 @media print{:where(.hd-comparison-table){overflow:visible}:where(.hd-comparison-table table){min-width:0}}
 }
+:where(.hd-kpi__meta){text-wrap:balance}

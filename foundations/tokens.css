@@ -151,3 +151,9 @@
   --hd-color-accent-ink: #ffffff;
 }
 }
+
+/* Reading comfort: even headline lines, no one-word last lines. Zero specificity, any rule overrides. */
+@layer headronist.foundation {
+:where(h1, h2, h3, h4) { text-wrap: balance; }
+:where(p, li, dd, figcaption, blockquote) { text-wrap: pretty; }
+}

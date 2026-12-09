@@ -25,3 +25,12 @@
   :where(.hd-site__columns) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 }
+
+/* Showcase rhythm: open left, close centred, one quiet depth cue. Opt-in modifiers; defaults unchanged. */
+:where(.hd-site__footer--center) { text-align: center; }
+:where(.hd-site__footer--center p) { max-width: 55ch; margin-inline: auto; }
+:where(.hd-site__panel--depth) { box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 1.5rem 3rem -1.5rem rgb(0 0 0 / .28); }
+@media (min-width: 60rem) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :where(.hd-site__panel--depth) { transform: perspective(70rem) rotateY(-4deg); transition: transform 240ms ease; }
+  :where(.hd-site__panel--depth:hover, .hd-site__panel--depth:focus-within) { transform: none; }
+}

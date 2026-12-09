@@ -31,3 +31,4 @@
 @media(max-width:700px){:where(.hd-dashboard__columns){grid-template-columns:minmax(0,1fr)}}
 @media print{:where(.hd-dashboard__table-wrap){overflow:visible}:where(.hd-dashboard table){min-width:0}}
 }
+:where(.hd-dashboard p){max-width:52ch}
