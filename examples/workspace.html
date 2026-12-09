@@ -14,7 +14,7 @@
     <div class="hd-workbench__bar-inner">
       <a class="hd-workbench__brand" href="#overview" data-hd-view-target="overview">Headronist / Workbench</a>
       <div class="hd-workbench__controls">
-        <span class="hd-chip hd-chip--ok">PASS · 4 gates</span>
+        <span class="hd-chip hd-chip--warn">SAMPLE DATA</span>
         <button type="button" class="hd-btn" data-hd-theme-toggle>Switch to light</button>
       </div>
     </div>
@@ -29,6 +29,7 @@
 
     <main class="hd-workbench__stage" id="main-content">
       <p class="visually-hidden" data-hd-live-status role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+      <p class="hd-demo-note" role="note" data-hd-demo>Sample data for layout only. Nothing on this page was run or verified. Real results come from <code>python -m headronist.verify</code>.</p>
 
       <section class="hd-view" data-hd-view="overview" aria-labelledby="view-overview-h1">
         <div class="hd-view__head">
@@ -52,7 +53,7 @@
           <article class="hd-kpi">
             <p class="hd-kpi__label">Defect checks</p>
             <strong class="hd-kpi__value hd-mono">100%</strong>
-            <p class="hd-kpi__meta">Each rule carries a seeded-defect test</p>
+            <p class="hd-kpi__meta">Sample figure, not measured</p>
           </article>
         </div>
       </section>
@@ -78,13 +79,13 @@
               <tbody>
                 <tr>
                   <td><code>registry check</code></td>
-                  <td><span class="hd-chip hd-chip--ok">PASS</span></td>
+                  <td><span class="hd-chip">SAMPLE PASS</span></td>
                   <td>Path + alias completeness</td>
                   <td><button type="button" class="hd-btn" data-hd-inspect-title="registry check" data-hd-inspect-body="Proves every registry route maps to existing files and aliases resolve cleanly. Does not prove CSS layout or browser contrast.">Inspect</button></td>
                 </tr>
                 <tr>
                   <td><code>quality_gate</code></td>
-                  <td><span class="hd-chip hd-chip--ok">PASS</span></td>
+                  <td><span class="hd-chip">SAMPLE PASS</span></td>
                   <td>Static HTML + token checks</td>
                   <td><button type="button" class="hd-btn" data-hd-inspect-title="quality_gate" data-hd-inspect-body="Proves contrast pairs, line-height tokens, headline length, and tap-target floor on static HTML/CSS. Closed at runtime by verify --rendered.">Inspect</button></td>
                 </tr>
@@ -115,8 +116,8 @@
           </div>
         </div>
         <div class="hd-state-panel" data-hd-state="populated" data-hd-state-slot="populated">
-          <span class="hd-chip hd-chip--ok">POPULATED</span>
-          <p>Receipt verified from its canonical digest. Three views active and keyboard reachable.</p>
+          <span class="hd-chip">POPULATED · SAMPLE</span>
+          <p>Example copy: where a real receipt result and its digest would appear.</p>
         </div>
         <div class="hd-state-panel" data-hd-state="loading" data-hd-state-slot="loading" hidden>
           <span class="hd-chip">LOADING</span>
@@ -132,8 +133,8 @@
           <p>No design receipts recorded yet for this workspace.</p>
         </div>
         <div class="hd-state-panel" data-hd-state="error" data-hd-state-slot="error" hidden>
-          <span class="hd-chip hd-chip--danger">FAIL</span>
-          <p>Planted 600px overflow detected at 375px viewport width. Fix container wrapping before merge.</p>
+          <span class="hd-chip hd-chip--danger">SAMPLE FAIL</span>
+          <p>Example copy: a 600px overflow detected at 375px viewport width. Fix container wrapping before merge.</p>
         </div>
       </section>
     </main>
