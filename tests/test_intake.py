@@ -32,4 +32,24 @@ class IntakeTests(unittest.TestCase):
   with self.assertRaises(ValueError):route_task({"version":"1","task":"web","target":"x","secret":"x"})
  def test_refuses_invalid_constraints(self):
   with self.assertRaises(ValueError):route_task({"version":"1","task":"web","target":"x","constraints":{"motion":"chaotic"}})
+ def test_refuses_wrong_types_in_every_field(self):
+  base={"version":"1","task":"web","target":"x"}
+  for field,values in (("version",([],{})),("task",([],{},5,None)),("target",([],{})),("intent",([],{})),
+    ("content",({},[{}])),("evidence",({},[[]])),
+    ("constraints",([],{"viewport":[]},{"theme":{}},{"motion":[]},{"offline":[]},{"noExternalAssets":{}}))):
+   for value in values:
+    with self.subTest(field=field,value=value):
+     with self.assertRaises(ValueError):route_task({**base,field:value})
+ def test_cli_refuses_with_exit_2(self):
+  import contextlib,io,json,tempfile
+  from pathlib import Path
+  from headronist.intake import main
+  with tempfile.TemporaryDirectory() as directory:
+   path=Path(directory)/"task.json"
+   for body in ('{"version":"1","task":[],"target":"x"}','{"version":"1","task":{},"target":"x"}',"["*20000):
+    with self.subTest(body=body[:40]):
+     path.write_text(body,encoding="utf-8")
+     with contextlib.redirect_stdout(io.StringIO()) as out:
+      self.assertEqual(main(["--input",str(path)]),2)
+     self.assertFalse(json.loads(out.getvalue())["ok"])
 if __name__=="__main__":unittest.main()
