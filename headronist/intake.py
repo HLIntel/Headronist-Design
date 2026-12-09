@@ -39,7 +39,14 @@ CHECKS = {
     "chart": ["data-and-units", "appropriate-encoding", "text-or-table-alternative"],
     "logo": ["originality-and-rights", "small-size-legibility", "light-dark-and-monochrome"],
 }
+DEFAULT_CHECKS = ("no-overlap","no-horizontal-overflow","semantic-navigation","reduced-motion","no-fabricated-claims")
 MAX_BYTES = 32768
+def check_constraints(c):
+    if not isinstance(c,dict) or set(c)-{"viewport","theme","motion","offline","noExternalAssets"}: raise ValueError("Invalid constraints")
+    for key,values in {"viewport":("auto","mobile","tablet","desktop","split"),"theme":("auto","light","dark"),"motion":("off","subtle","enhanced")}.items():
+        if key in c and c[key] not in values: raise ValueError("Invalid "+key)
+    for key in ("offline","noExternalAssets"):
+        if key in c and not isinstance(c[key],bool): raise ValueError("Invalid "+key)
 def route(payload):
     if not isinstance(payload,dict): raise ValueError("Input must be a JSON object")
     if set(payload)-{"version","task","target","intent","content","constraints","evidence"}: raise ValueError("Unknown input fields")
@@ -52,18 +59,13 @@ def route(payload):
     for key,limit,max_len in (("content",24,1200),("evidence",12,256)):
         value=payload.get(key,[])
         if not isinstance(value,list) or len(value)>limit or any(not isinstance(x,str) or len(x)>max_len for x in value): raise ValueError("Invalid "+key)
-    c=payload.get("constraints",{})
-    if not isinstance(c,dict) or set(c)-{"viewport","theme","motion","offline","noExternalAssets"}: raise ValueError("Invalid constraints")
-    for key,values in {"viewport":("auto","mobile","tablet","desktop","split"),"theme":("auto","light","dark"),"motion":("off","subtle","enhanced")}.items():
-        if key in c and c[key] not in values: raise ValueError("Invalid "+key)
-    for key in ("offline","noExternalAssets"):
-        if key in c and not isinstance(c[key],bool): raise ValueError("Invalid "+key)
+    check_constraints(payload.get("constraints",{}))
     reg=registry.load()
     routes=TASK_ROUTES[task]
     paths=list(dict.fromkeys(p for r in routes for p in registry.resolve(r,reg)[1]))
     return {"version":"1","task":task,"target":target,"routes":list(routes),"paths":paths,
             "status":{r:reg["status"].get(r,"unknown") for r in routes},
-            "checks":CHECKS.get(task,["no-overlap","no-horizontal-overflow","semantic-navigation","reduced-motion","no-fabricated-claims"]),
+            "checks":CHECKS.get(task,list(DEFAULT_CHECKS)),
             "note":"Routing only; no design rendered or verified."}
 def main(argv=None):
     parser=argparse.ArgumentParser()

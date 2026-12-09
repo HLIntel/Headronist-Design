@@ -38,6 +38,7 @@ Headronist documentation is organized by the work an agent or designer is trying
 | Topic | Guide | Search tags |
 |---|---|---|
 | Review and release quality | [Design Quality Workflow](QUALITY-FLOW.md) | quality, accessibility, contrast, review |
+| Record a design brief and decisions | [Design Intent](DESIGN-INTENT.md) | brief, decisions, provenance, check ids |
 | Run local design engines | [Operational Design Engines](DESIGN-ENGINES.md) | reference extraction, capture, repair, memory |
 | Connect agents and MCP clients | [Agent and MCP Integration](CLOUD-MCP.md) | MCP, stdio, cloud, JSON-RPC |
 | Run local discovery | [Discovery and Local API](SERVER.md) | CLI, HTTP, routes, metadata |

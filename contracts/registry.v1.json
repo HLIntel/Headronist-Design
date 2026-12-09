@@ -133,6 +133,11 @@
       "contracts/intake.v1.schema.json",
       "docs/INTAKE.md"
     ],
+    "designIntent": [
+      "headronist/design_intent.py",
+      "contracts/design-intent.v1.schema.json",
+      "docs/DESIGN-INTENT.md"
+    ],
     "motion": [
       "contracts/motion.v1.json",
       "engines/composition/finish.css",
@@ -336,6 +341,7 @@
     "navigation": "implemented",
     "visualQuality": "static-validation-verified",
     "intake": "implemented-routing-only",
+    "designIntent": "validation-only-no-rendering",
     "motion": "optional-native-primitives",
     "finish": "implemented",
     "composition": "advisory-lint-with-verified-blocks",
