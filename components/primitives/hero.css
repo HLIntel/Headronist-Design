@@ -11,3 +11,4 @@
 @container (min-width:52rem){:where(.hd-hero--split){grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
 @media(max-width:360px){:where(.hd-hero__title){font-size:clamp(1.85rem,9vw,var(--hd-type-8))}}
 }
+:where(.hd-hero__eyebrow){text-wrap:balance}
