@@ -109,12 +109,16 @@ When connected via Model Context Protocol (stdio or remote bridge), the followin
    - Args: `kind` (string: "hero", "background", "illustration", "diagram", "logo"), `intent` (string), `audience` (string), `palette` (string), `aspect_ratio` (string), `style` (string).
 
 6. `design_graph_guidance`
-   - Recommend optimal chart encodings by data shape (e.g. "time-series", "categorical", "part-to-whole") and purpose ("trend", "comparison", "distribution").
-   - Args: `data_shape` (string), `purpose` (string), `audience` (string).
+   - Recommend chart encodings by data shape and analytical purpose.
+   - Args: `data_shape` (enum: categories, time-series, parts-of-whole, distribution, relationship, geospatial, hierarchy, flow, cohort, single-kpi), `purpose` (enum: comparison, trend, composition, distribution, relationship, geography, process, hierarchy, performance), `audience` (enum: general, executive, analyst, operator).
 
 7. `design_composition_check`
    - Advisory linter analyzing HTML snippets for card walls, badge overload, run-on headlines, and decorative noise.
    - Args: `html` (string).
+
+8. `design_quality_check`
+   - Static surface check of supplied HTML/CSS, or a WCAG contrast verdict for a `foreground`/`background` pair. `contrast` is the ratio; `wcag` holds the AA/AAA verdicts; `ok` is false when any check fails, including contrast below 4.5:1.
+   - Args: `html` (string), `css` (string), `foreground` (#RRGGBB), `background` (#RRGGBB).
 
 ---
 

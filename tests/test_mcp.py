@@ -109,6 +109,38 @@ class MCPTests(unittest.TestCase):
         self.assertEqual(data["status"], "advisory")
         self.assertEqual(data["warnings"], [])
 
+    def _quality(self, arguments):
+        return dispatch({"jsonrpc": "2.0", "id": 9, "method": "tools/call",
+                         "params": {"name": "design_quality_check", "arguments": arguments}})["result"]
+
+    def test_contrast_verdict_is_separate_from_the_ratio(self):
+        low = self._quality({"foreground": "#9a9a9a", "background": "#bbbbbb"})
+        self.assertFalse(low["isError"])
+        self.assertEqual(low["structuredContent"]["contrast"], 1.466)
+        self.assertFalse(low["structuredContent"]["ok"], "a 1.466:1 pair reported as a pass")
+        self.assertEqual(set(low["structuredContent"]["wcag"].values()), {False})
+        self.assertIn("4.5:1", low["structuredContent"]["errors"][0])
+        large = self._quality({"foreground": "#767676", "background": "#ffffff"})["structuredContent"]
+        self.assertTrue(large["ok"] and large["wcag"]["aa_normal"] and not large["wcag"]["aaa_normal"])
+        mid = self._quality({"foreground": "#949494", "background": "#ffffff"})["structuredContent"]
+        self.assertFalse(mid["ok"])
+        self.assertTrue(mid["wcag"]["aa_large"] and not mid["wcag"]["aa_normal"])
+        self.assertTrue(self._quality({"foreground": "#000000", "background": "#ffffff"})["structuredContent"]["ok"])
+
+    def test_structured_content_equals_the_text_block(self):
+        r = self._quality({"foreground": "#000000", "background": "#ffffff"})
+        self.assertEqual(json.loads(r["content"][0]["text"]), r["structuredContent"])
+
+    def test_graph_purpose_schema_is_the_runtime_enum(self):
+        from headronist import visuals
+        tools = dispatch({"jsonrpc": "2.0", "id": 3, "method": "tools/list"})["result"]["tools"]
+        schema = next(x for x in tools if x["name"] == "design_graph_guidance")["inputSchema"]["properties"]["purpose"]
+        self.assertEqual(schema["enum"], visuals.graph_purposes())
+        for purpose in schema["enum"]:
+            visuals.recommend_graph("categories", purpose=purpose)  # every advertised value is accepted
+        with self.assertRaises(ValueError):
+            visuals.recommend_graph("categories", purpose="show growth over quarters")
+
     def test_unknown(self):
         r = dispatch({"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "missing", "arguments": {}}})
         self.assertTrue(r["result"]["isError"])
