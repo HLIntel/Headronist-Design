@@ -18,6 +18,13 @@ def contrast(a,b):
     a,b=sorted((luminance(a),luminance(b)),reverse=True)
     return round((a+0.05)/(b+0.05),3)
 
+# WCAG 2.x contrast floors. A ratio is a measurement; these are the verdicts on it, kept apart so a
+# computed 1.3:1 is never reported as a pass (measured 2026-12-09: 1.282:1 returned ok: true).
+WCAG_FLOORS = {"aa_normal": 4.5, "aa_large": 3.0, "aaa_normal": 7.0, "aaa_large": 4.5}
+
+def wcag(ratio):
+    return {level: ratio >= floor for level, floor in WCAG_FLOORS.items()}
+
 _GATES_CACHE = {"key": None, "data": None}
 
 

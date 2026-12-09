@@ -61,6 +61,10 @@ def build_prompt(kind, intent, audience="general", palette="brand", aspect_ratio
     }
     return prompt
 
+def graph_purposes():
+    """The purposes recommend_graph accepts, read from the catalog it validates against."""
+    return list(json.loads(GRAPH_CATALOG.read_text(encoding="utf-8"))["purposes"])
+
 def recommend_graph(data_shape, purpose="comparison", audience="general"):
     catalog = json.loads(GRAPH_CATALOG.read_text(encoding="utf-8"))
     if data_shape not in DATA_SHAPES:

@@ -73,7 +73,7 @@ TOOLS = [
             "type": "object",
             "properties": {
                 "data_shape": {"description": "Structure of the data to visualize.", "type": "string", "enum": list(visuals.DATA_SHAPES)},
-                "purpose": {"description": "Analytical question or comparison goal. Defaults to comparison.", "type": "string"},
+                "purpose": {"description": "Analytical goal. Defaults to comparison.", "type": "string", "enum": visuals.graph_purposes()},
                 "audience": {"description": "Intended reader. Defaults to general.", "type": "string", "enum": list(visuals.AUDIENCES)},
             },
             "required": ["data_shape"],
@@ -248,16 +248,23 @@ def dispatch(message):
                         surface = quality_gate.check_html_surface("input.html", html, css)
                         data["surface"] = surface
                         data["errors"].extend(surface["errors"])
-                        data["ok"] = not data["errors"]
                     if (fg is None) != (bg is None):
                         raise ValueError("foreground and background must both be provided")
                     if fg is not None:
-                        data["contrast"] = quality_gate.contrast(fg, bg)
+                        ratio = quality_gate.contrast(fg, bg)
+                        data["contrast"], data["wcag"] = ratio, quality_gate.wcag(ratio)
+                        if not data["wcag"]["aa_normal"]:
+                            floor = quality_gate.WCAG_FLOORS["aa_normal"]
+                            large = "passes" if data["wcag"]["aa_large"] else "also fails"
+                            data["errors"].append(f"contrast {ratio}:1 is below WCAG AA {floor}:1 for normal text; it {large} the large-text floor")
+                    data["ok"] = not data["errors"]
             elif name == "design_verify_receipt":
                 data = receipt.verify_receipt(args["receipt"])
             else:
                 raise ValueError("Unknown tool")
             result = {"content": [{"type": "text", "text": json.dumps(data, sort_keys=True, separators=(",", ":"))}], "isError": False}
+            if isinstance(data, dict):  # structured clients read this; the text block serves the rest
+                result["structuredContent"] = data
         else:
             return {"jsonrpc": "2.0", "id": ident, "error": {"code": -32601, "message": "Method not found"}}
         return {"jsonrpc": "2.0", "id": ident, "result": result}
