@@ -45,7 +45,7 @@ def route(payload):
     if set(payload)-{"version","task","target","intent","content","constraints","evidence"}: raise ValueError("Unknown input fields")
     if payload.get("version")!="1": raise ValueError("Unsupported version")
     task=payload.get("task")
-    if task not in TASK_ROUTES: raise ValueError("Unsupported task")
+    if not isinstance(task,str) or task not in TASK_ROUTES: raise ValueError("Unsupported task")
     target=payload.get("target")
     if not isinstance(target,str) or not 0<len(target)<=160: raise ValueError("Invalid target")
     if not isinstance(payload.get("intent",""),str) or len(payload.get("intent",""))>500: raise ValueError("Invalid intent")
@@ -74,7 +74,7 @@ def main(argv=None):
         if len(raw)>MAX_BYTES: raise ValueError("Input too large")
         print(json.dumps(route(json.loads(raw)),sort_keys=True,separators=(",",":")))
         return 0
-    except (ValueError,UnicodeError,OSError) as exc:
+    except (ValueError,UnicodeError,OSError,RecursionError) as exc:
         print(json.dumps({"ok":False,"error":str(exc)},separators=(",",":")))
         return 2
 if __name__=="__main__":sys.exit(main())
