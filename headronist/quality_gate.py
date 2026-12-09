@@ -44,6 +44,9 @@ def _is_root_shell_selector(selector):
     return False
 
 
+SURFACE_CHECKS = ("headline-length", "touch-target-floor", "body-line-height", "fixed-width-overflow", "viewport-meta")
+
+
 def check_html_surface(name, html, css="", gates=None):
     """Run static HTML/CSS quality checks against one document string."""
     gates = gates or _load_quality()["gates"]
@@ -51,7 +54,7 @@ def check_html_surface(name, html, css="", gates=None):
     min_touch = gates["minimumTouchTargetPx"]
     min_line = float(gates["minimumBodyLineHeight"])
     min_viewport = min(gates["requiredViewports"])
-    ran = ["headline-length", "touch-target-floor", "body-line-height", "fixed-width-overflow", "viewport-meta"]
+    ran = list(SURFACE_CHECKS)
     errors = []
     body_line = None
 

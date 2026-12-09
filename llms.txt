@@ -49,6 +49,7 @@ Run these offline Python tools (standard library only) from repository root:
 - `python -m headronist.discover --query <term>`: Search design routes and guidelines.
 - `python -m headronist.registry inspect <route>`: Inspect source files needed for a route.
 - `python -m headronist.intake < task.json`: Route task intent into canonical guidance paths.
+- `python -m headronist.design_intent < intent.json`: Validate a design brief and its classified decisions.
 - `python -m headronist.composition <file.html>`: Advisory composition analysis against card walls, badge overload, and headline length.
 - `python -m headronist.assets recommend --intent "<description>"`: Recommend local/curated visual assets.
 - `python -m headronist.visuals prompt --kind <hero|background|diagram> --intent "<description>"`: Build a structured visual prompt brief.
