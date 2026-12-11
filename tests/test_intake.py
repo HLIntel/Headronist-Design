@@ -1,6 +1,11 @@
 import unittest
 from headronist.intake import route as route_task
 class IntakeTests(unittest.TestCase):
+ def test_constraints_add_relevant_guidance_without_duplicates(self):
+  result=route_task({"version":"1","task":"web","target":"site","constraints":{"theme":"dark","motion":"off","offline":True}})
+  self.assertTrue({"palette","motion","assetSourcing"}.issubset(result["routes"]))
+  self.assertEqual(len(result["routes"]),len(set(result["routes"])))
+  self.assertIn("contracts/asset-sources.v1.json",result["paths"])
  def test_compact_landing(self):
   result=route_task({"version":"1","task":"landing","target":"home"})
   self.assertIn("contracts/quality.v1.json",result["paths"])

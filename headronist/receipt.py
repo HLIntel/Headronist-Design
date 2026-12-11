@@ -109,13 +109,13 @@ def verify_receipt(receipt):
         findings.append("unsupported receipt schema")
     if receipt.get("kind") != KIND:
         findings.append("unexpected receipt kind")
-    if not _HEX64.fullmatch(str(receipt.get("receipt_id", ""))):
+    if not isinstance(receipt.get("receipt_id"), str) or not _HEX64.fullmatch(receipt["receipt_id"]):
         findings.append("invalid receipt_id")
     input_digest = receipt.get("input_digest", "")
     policy_digest = receipt.get("policy_digest")
-    if not _HEX64.fullmatch(str(input_digest)):
+    if not isinstance(input_digest, str) or not _HEX64.fullmatch(input_digest):
         findings.append("invalid input_digest")
-    if policy_digest is not None and not _HEX64.fullmatch(str(policy_digest)):
+    if policy_digest is not None and (not isinstance(policy_digest, str) or not _HEX64.fullmatch(policy_digest)):
         findings.append("invalid policy_digest")
 
     checks = receipt.get("checks")

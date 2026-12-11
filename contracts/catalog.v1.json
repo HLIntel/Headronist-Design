@@ -2,6 +2,13 @@
   "version": "1",
   "description": "Compact route discovery metadata; registry remains canonical for paths and implementation status",
   "routes": {
+    "designIntent": {
+      "label": "Design intent and decision evidence",
+      "group": "automation",
+      "priority": 30,
+      "tags": ["brief", "decisions", "references", "evidence"],
+      "outputs": ["json"]
+    },
     "landing": {
       "label": "Landing pages",
       "group": "experience",

@@ -1,6 +1,17 @@
 import unittest
+import copy
+from unittest.mock import patch
+from headronist import registry
 from headronist.quality_gate import contrast, audit
 class QualityGateTests(unittest.TestCase):
+ def test_missing_catalog_metadata_fails(self):
+  changed=copy.deepcopy(registry.load())
+  changed["routes"]["plantedRoute"]=["contracts/quality.v1.json"]
+  changed["status"]["plantedRoute"]="implemented"
+  with patch.object(registry,"load",return_value=changed):
+   result=audit()
+  self.assertFalse(result["ok"])
+  self.assertIn("Catalog metadata missing for route: plantedRoute",result["errors"])
  def test_black_white(self):
   self.assertEqual(contrast("#000000","#ffffff"),21.0)
  def test_same_color(self):
