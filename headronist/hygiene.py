@@ -48,7 +48,7 @@ def audit(root=ROOT):
         "ok": not errors,
         "filesChecked": len(all_files),
         "errors": errors,
-        "scope": "markdown links plus personal paths and secret patterns across tracked sources; not git history or binary metadata",
+        "scope": "selected documentation and source files; not all tracked files, git history, or binary metadata",
     }
 
 

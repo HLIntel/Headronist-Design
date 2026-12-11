@@ -7,6 +7,24 @@ from headronist.mcp import dispatch
 
 
 class MCPTests(unittest.TestCase):
+    def test_stdio_reports_bad_json_and_recovers(self):
+        ping = json.dumps({"jsonrpc": "2.0", "id": 2, "method": "ping"})
+        result = subprocess.run([sys.executable, "-m", "headronist.mcp_stdio"], input="{broken\n" + ping + "\n", capture_output=True, text=True, timeout=10, check=True)
+        responses = [json.loads(line) for line in result.stdout.splitlines()]
+        self.assertEqual(responses[0]["error"]["code"], -32700)
+        self.assertEqual(responses[1]["id"], 2)
+
+    def test_stdio_reports_oversized_request(self):
+        result = subprocess.run([sys.executable, "-m", "headronist.mcp_stdio"], input="x" * 65537 + "\n", capture_output=True, text=True, timeout=10, check=True)
+        self.assertEqual(json.loads(result.stdout)["error"]["code"], -32600)
+
+    def test_stdio_survives_malformed_receipt(self):
+        requests = [{"jsonrpc":"2.0", "id":1, "method":"tools/call", "params":{"name":"design_verify_receipt", "arguments":{"receipt":{"checks":[None]}}}}, {"jsonrpc":"2.0", "id":2, "method":"ping"}]
+        result = subprocess.run([sys.executable, "-m", "headronist.mcp_stdio"], input="".join(json.dumps(r) + "\n" for r in requests), capture_output=True, text=True, timeout=10, check=True)
+        responses = [json.loads(line) for line in result.stdout.splitlines()]
+        self.assertFalse(responses[0]["result"]["structuredContent"]["ok"])
+        self.assertEqual(responses[1]["id"], 2)
+
     def test_initialize(self):
         r = dispatch({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
         self.assertEqual(r["result"]["serverInfo"]["name"], "headronist-design")

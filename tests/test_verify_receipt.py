@@ -8,6 +8,26 @@ from headronist.quality_gate import check_html_surface
 
 
 class ReceiptAndVerificationTests(unittest.TestCase):
+    def test_malformed_checks_and_boolean_integers_fail_closed(self):
+        original = receipt.build_receipt("a" * 64, "b" * 64, [{"id": "c1", "state": "PASS"}])
+        for row in (None, 1, [], {"id": "x", "state": []}, {"id": True, "state": "PASS"}):
+            rec = copy.deepcopy(original)
+            rec["checks"] = [row]
+            self.assertFalse(receipt.verify_receipt(rec)["ok"], row)
+        rec = copy.deepcopy(original)
+        rec["checks"][0]["id"] = True
+        rec["checks"][0]["evidence_digest"] = receipt.check_evidence_digest(0, rec["input_digest"], rec["policy_digest"], rec["checks"][0])
+        rec["receipt_id"] = receipt.digest_json({k: v for k, v in rec.items() if k != "receipt_id"})
+        self.assertFalse(receipt.verify_receipt(rec)["ok"])
+        for field in ("schema", "counts"):
+            rec = copy.deepcopy(original)
+            if field == "schema":
+                rec[field] = True
+            else:
+                rec[field]["PASS"] = True
+            rec["receipt_id"] = receipt.digest_json({k: v for k, v in rec.items() if k != "receipt_id"})
+            self.assertFalse(receipt.verify_receipt(rec)["ok"], field)
+
     def test_static_verify_emits_valid_not_run_receipt_when_rendered_omitted(self):
         rec = verify.run_verify(include_rendered=False)
         self.assertEqual(rec["kind"], "headronist.receipt")

@@ -61,7 +61,12 @@ def route(payload):
         if not isinstance(value,list) or len(value)>limit or any(not isinstance(x,str) or len(x)>max_len for x in value): raise ValueError("Invalid "+key)
     check_constraints(payload.get("constraints",{}))
     reg=registry.load()
-    routes=TASK_ROUTES[task]
+    constraints=payload.get("constraints",{})
+    extra=[]
+    if constraints.get("theme") in ("light","dark"): extra.append("palette")
+    if "motion" in constraints: extra.append("motion")
+    if constraints.get("offline") or constraints.get("noExternalAssets"): extra.append("assetSourcing")
+    routes=tuple(dict.fromkeys((*TASK_ROUTES[task],*extra)))
     paths=list(dict.fromkeys(p for r in routes for p in registry.resolve(r,reg)[1]))
     return {"version":"1","task":task,"target":target,"routes":list(routes),"paths":paths,
             "status":{r:reg["status"].get(r,"unknown") for r in routes},
@@ -72,7 +77,11 @@ def main(argv=None):
     parser.add_argument("--input",default="-",help="JSON path or stdin")
     args=parser.parse_args(argv)
     try:
-        raw=sys.stdin.buffer.read(MAX_BYTES+1) if args.input=="-" else open(args.input,"rb").read(MAX_BYTES+1)
+        if args.input=="-":
+            raw=sys.stdin.buffer.read(MAX_BYTES+1)
+        else:
+            with open(args.input,"rb") as source:
+                raw=source.read(MAX_BYTES+1)
         if len(raw)>MAX_BYTES: raise ValueError("Input too large")
         print(json.dumps(route(json.loads(raw)),sort_keys=True,separators=(",",":")))
         return 0

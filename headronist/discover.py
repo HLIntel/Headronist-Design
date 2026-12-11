@@ -1,5 +1,6 @@
 """Read-only metadata navigation with compact query responses."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from . import registry
@@ -10,11 +11,10 @@ _CACHE = {"key": None, "groups": None, "entries": None}
 
 def _index():
     reg = registry.load()
-    c_stat = CATALOG.stat()
-    r_stat = registry.REGISTRY.stat()
-    key = (c_stat.st_mtime_ns, c_stat.st_size, r_stat.st_mtime_ns, r_stat.st_size)
+    raw = CATALOG.read_bytes()
+    key = (hashlib.sha256(raw).digest(), registry._CACHE["key"])
     if _CACHE["key"] != key:
-        catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+        catalog = json.loads(raw)
         alias_map = {}
         for alias, target in reg["aliases"].items():
             alias_map.setdefault(target, []).append(alias)

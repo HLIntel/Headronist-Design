@@ -2,6 +2,7 @@
 quality-gate checks against the examples and their bound CSS, and opaque
 sRGB contrast."""
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -19,7 +20,7 @@ def contrast(a,b):
     return round((a+0.05)/(b+0.05),3)
 
 # WCAG 2.x contrast floors. A ratio is a measurement; these are the verdicts on it, kept apart so a
-# computed 1.3:1 is never reported as a pass (measured 2026-12-09: 1.282:1 returned ok: true).
+# low contrast is never reported as a pass.
 WCAG_FLOORS = {"aa_normal": 4.5, "aa_large": 3.0, "aaa_normal": 7.0, "aaa_large": 4.5}
 
 def wcag(ratio):
@@ -30,10 +31,10 @@ _GATES_CACHE = {"key": None, "data": None}
 
 def _load_quality():
     path = ROOT / "contracts/quality.v1.json"
-    stat = path.stat()
-    key = (str(path), stat.st_mtime_ns, stat.st_size)
+    raw = path.read_bytes()
+    key = (str(path), hashlib.sha256(raw).digest())
     if _GATES_CACHE["key"] != key:
-        _GATES_CACHE["data"] = json.loads(path.read_text(encoding="utf-8"))
+        _GATES_CACHE["data"] = json.loads(raw)
         _GATES_CACHE["key"] = key
     return _GATES_CACHE["data"]
 
@@ -116,7 +117,7 @@ def audit():
             errors.append("Invalid tags: " + key)
     for key in reg["routes"]:
         if key not in cat["routes"]:
-            warnings.append("Unlabeled route: " + key)
+            errors.append("Catalog metadata missing for route: " + key)
     for alias, target in reg["aliases"].items():
         if target not in reg["routes"]:
             errors.append("Unresolved alias: " + alias)

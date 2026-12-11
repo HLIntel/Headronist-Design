@@ -11,10 +11,10 @@ _CACHE = {"key": None, "data": None}
 
 
 def load():
-    stat = REGISTRY.stat()
-    key = (str(REGISTRY), stat.st_mtime_ns, stat.st_size)
+    raw = REGISTRY.read_bytes()
+    key = (str(REGISTRY), hashlib.sha256(raw).digest())
     if _CACHE["key"] != key:
-        _CACHE["data"] = json.loads(REGISTRY.read_text(encoding="utf-8"))
+        _CACHE["data"] = json.loads(raw)
         _CACHE["key"] = key
     return _CACHE["data"]
 
@@ -61,6 +61,7 @@ def check(registry):
 def fingerprint(registry):
     files = sorted({ref for refs in registry["routes"].values() for ref in refs})
     digest = hashlib.sha256()
+    digest.update(json.dumps(registry, sort_keys=True, separators=(",", ":")).encode() + b"\0")
     for ref in files:
         p = ROOT / ref
         if not p.is_file():

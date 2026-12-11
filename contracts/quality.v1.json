@@ -50,7 +50,7 @@
       "closed_by": "rendered visual inspection and human review"
     },
     "hygiene": {
-      "proves": "tracked source and documentation contain no personal paths, broken local links, or secret prefixes",
+      "proves": "selected source and documentation files contain no matching personal paths, broken local links, or secret prefixes",
       "does_not_prove": "git history or binary image metadata",
       "closed_by": "repository secret scanner before public release"
     },
