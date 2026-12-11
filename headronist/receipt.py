@@ -88,6 +88,15 @@ def build_receipt(input_digest, policy_digest, checks, metadata=None):
     return body
 
 
+def _exact_int(value):
+    """JSON integers only: Python's bool is an int, and true == 1."""
+    return type(value) is int
+
+
+def _nonempty_str(value):
+    return isinstance(value, str) and bool(value)
+
+
 def verify_receipt(receipt):
     findings = []
     if not isinstance(receipt, dict):
@@ -96,7 +105,7 @@ def verify_receipt(receipt):
     for field in required:
         if field not in receipt:
             findings.append(f"missing required field: {field}")
-    if receipt.get("schema") != SCHEMA:
+    if not _exact_int(receipt.get("schema")) or receipt.get("schema") != SCHEMA:
         findings.append("unsupported receipt schema")
     if receipt.get("kind") != KIND:
         findings.append("unexpected receipt kind")
@@ -113,19 +122,22 @@ def verify_receipt(receipt):
     if not isinstance(checks, list) or not checks:
         findings.append("checks must be a non-empty list")
         checks = []
-    else:
-        for idx, item in enumerate(checks):
-            if not isinstance(item, dict) or not item.get("id") or item.get("state") not in STATES:
-                findings.append(f"checks[{idx}] malformed")
-                continue
-            expected_ev = check_evidence_digest(idx, input_digest, policy_digest, item)
-            if item.get("evidence_digest") != expected_ev:
-                findings.append(f"checks[{idx}] evidence_digest mismatch")
+    well_formed = []
+    for idx, item in enumerate(checks):
+        if not isinstance(item, dict) or not _nonempty_str(item.get("id")) or not _nonempty_str(item.get("state")) or item["state"] not in STATES:
+            findings.append(f"checks[{idx}] malformed")
+            continue
+        well_formed.append(item)
+        expected_ev = check_evidence_digest(idx, input_digest, policy_digest, item)
+        if item.get("evidence_digest") != expected_ev:
+            findings.append(f"checks[{idx}] evidence_digest mismatch")
 
-    expected_verdict, expected_counts = verdict_from_checks(checks)
+    # Malformed rows are already findings; derive counts from the rows that can be read.
+    expected_verdict, expected_counts = verdict_from_checks(well_formed)
     if policy_digest is None and expected_verdict == "PASS":
         expected_verdict = "NOT RUN"
-    if receipt.get("counts") != expected_counts:
+    counts = receipt.get("counts")
+    if not isinstance(counts, dict) or not all(_exact_int(v) for v in counts.values()) or counts != expected_counts:
         findings.append("counts mismatch")
     if receipt.get("verdict") not in VERDICTS or receipt.get("verdict") != expected_verdict:
         findings.append("verdict mismatch")

@@ -272,3 +272,5 @@ def dispatch(message):
         if method == "tools/call":
             return {"jsonrpc": "2.0", "id": ident, "result": {"content": [{"type": "text", "text": str(exc)}], "isError": True}}
         return {"jsonrpc": "2.0", "id": ident, "error": {"code": -32602, "message": str(exc)}}
+    except Exception:  # a tool bug answers this request; it never takes the server down
+        return {"jsonrpc": "2.0", "id": ident, "error": {"code": -32603, "message": "Internal error"}}

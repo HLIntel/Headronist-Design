@@ -27,10 +27,13 @@ def application(environ,start_response):
         if not 0<length<=MAX_BODY:
             return respond("413 Payload Too Large",{"error":"invalid body size"})
         payload=json.loads(environ["wsgi.input"].read(length))
+    except (ValueError,UnicodeError,KeyError,TypeError,RecursionError):
+        return respond("400 Bad Request",{"error":"invalid JSON-RPC request"})
+    try:
         result=dispatch(payload)
         if result is None:
             start_response("202 Accepted",[("Content-Length","0")])
             return [b""]
-        return respond("200 OK",result)
-    except (ValueError,UnicodeError,KeyError,TypeError):
-        return respond("400 Bad Request",{"error":"invalid JSON-RPC request"})
+    except Exception:  # never a 500 traceback: the client gets a JSON-RPC answer for its id
+        result={"jsonrpc":"2.0","id":payload.get("id") if isinstance(payload,dict) else None,"error":{"code":-32603,"message":"Internal error"}}
+    return respond("200 OK",result)
