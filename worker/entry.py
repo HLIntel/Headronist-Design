@@ -23,7 +23,7 @@ class Default(WorkerEntrypoint):
             return Response("", status=405, headers={"allow": "GET, POST"})
         try:
             message = json.loads(await request.text())
-        except ValueError:
+        except (ValueError, RecursionError):  # deeply nested JSON is a parse error, not a 500
             error = {"code": -32700, "message": "Parse error"}
             return Response(json.dumps({"jsonrpc": "2.0", "id": None, "error": error}), status=400, headers=JSON)
         try:
