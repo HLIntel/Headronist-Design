@@ -179,5 +179,25 @@ class MCPTests(unittest.TestCase):
         self.assertEqual(responses[1]["result"], {})
 
 
+    def _stdio(self, raw):
+        result = subprocess.run([sys.executable, "-m", "headronist.mcp_stdio"], input=raw, capture_output=True, timeout=20, check=True)
+        return [json.loads(line) for line in result.stdout.decode().splitlines()]
+
+    def test_stdio_answers_every_bad_line_and_keeps_serving(self):
+        from headronist.mcp_stdio import MAX_LINE
+        ping = json.dumps({"jsonrpc": "2.0", "id": 9, "method": "ping"}).encode() + b"\n"
+        oversized = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "ping", "pad": "x" * (MAX_LINE * 3)}).encode() + b"\n"
+        verify_null_row = json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "design_verify_receipt", "arguments": {"receipt": {"checks": [None]}}}}).encode() + b"\n"
+        responses = self._stdio(oversized + b"{not json\n" + b"\xff\xfe\n" + verify_null_row + ping)
+        self.assertEqual([(r["id"], r.get("error", {}).get("code")) for r in responses], [(None, -32600), (None, -32700), (None, -32700), (2, None), (9, None)])
+        self.assertFalse(json.loads(responses[3]["result"]["content"][0]["text"])["ok"])
+
+    def test_tool_exception_answers_the_request(self):
+        from unittest.mock import patch
+        with patch("headronist.receipt.verify_receipt", side_effect=AttributeError("boom")):
+            response = dispatch({"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "design_verify_receipt", "arguments": {"receipt": {}}}})
+        self.assertEqual(response, {"jsonrpc": "2.0", "id": 7, "error": {"code": -32603, "message": "Internal error"}})
+
+
 if __name__ == "__main__":
     unittest.main()

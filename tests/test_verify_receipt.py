@@ -41,6 +41,34 @@ class ReceiptAndVerificationTests(unittest.TestCase):
         self.assertFalse(res["ok"])
         self.assertTrue(any("evidence_digest mismatch" in f for f in res["findings"]))
 
+    def test_malformed_check_rows_are_findings_not_crashes(self):
+        for rows in ([None], [None, {"id": "c1", "state": "PASS"}], ["PASS"], [[]], [{"id": "c1", "state": ["PASS"]}]):
+            with self.subTest(rows=rows):
+                res = receipt.verify_receipt({"checks": rows})
+                self.assertFalse(res["ok"])
+                self.assertTrue(any("malformed" in f for f in res["findings"]), res["findings"])
+
+    def test_bool_cannot_stand_in_for_an_integer_or_an_id(self):
+        def reseal(rec):
+            for idx, check in enumerate(rec["checks"]):
+                check["evidence_digest"] = receipt.check_evidence_digest(idx, rec["input_digest"], rec["policy_digest"], check)
+            rec["receipt_id"] = receipt.digest_json({k: v for k, v in rec.items() if k != "receipt_id"})
+            return rec
+
+        base = receipt.build_receipt("a" * 64, "b" * 64, [{"id": "c1", "state": "PASS"}])
+        self.assertTrue(receipt.verify_receipt(reseal(copy.deepcopy(base)))["ok"])
+        forgeries = {
+            "schema": lambda r: r.update(schema=True),
+            "check id": lambda r: r["checks"][0].update(id=True),
+            "count": lambda r: r["counts"].update(PASS=True),
+        }
+        for name, forge in forgeries.items():
+            with self.subTest(field=name):
+                rec = copy.deepcopy(base)
+                forge(rec)
+                res = receipt.verify_receipt(reseal(rec))
+                self.assertFalse(res["ok"], f"{name}: {res}")
+
     def test_null_policy_cannot_pass(self):
         rec = receipt.build_receipt("a" * 64, None, [{"id": "c1", "state": "PASS"}])
         self.assertEqual(rec["verdict"], "NOT RUN")
