@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Read [AGENTS.md](AGENTS.md) first for repository rules, verification commands, and source-of-truth precedence.
+Read [AGENTS.md](AGENTS.md) first for rules, verification, and source precedence.
 
 Verify: `python -m headronist.registry check`
 Notes: `docs` (in-repo; vault path kept out of this public repo)
