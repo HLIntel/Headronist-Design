@@ -1,6 +1,15 @@
 # Headronist Design
 
-A universal, agent-ready design system for interfaces, presentations, visual assets, documentation and data experiences. Headronist translates task intent into clear composition, reusable design primitives and verifiable output requirements without imposing a single visual style.
+Open design benefits for AI agents and models. Headronist gives an agent the design judgement it lacks by default: versioned contracts it can read, tokens it can adopt, composition rules and anti-patterns it can check its own output against, and offline advisory tools it can run. It covers interfaces, presentations, visual assets, documentation and data experiences, without imposing a single visual style.
+
+**Not a package.** Nothing to install, import or deploy. Point an agent at this repository (or [llms.txt](llms.txt)), or copy the files you need; the tools use the Python 3.9+ standard library only.
+
+**What an agent gains**
+
+- **Judgement, not just components:** [composition rules](contracts/composition.v1.json), [anti-patterns](contracts/anti-patterns.v1.json) and [quality checks](contracts/quality.v1.json) to grade its own design before showing it.
+- **Shared vocabulary:** [design tokens](foundations/tokens.css), palettes and a [route registry](contracts/registry.v1.json) any model can follow the same way.
+- **Self-checks it can run:** `python -m headronist.composition <file>`, `python -m headronist.quality_gate`, or the MCP server `python -m headronist.mcp_stdio`.
+- **Stays current without lock-in:** contracts are versioned (`*.v1.json`) and public identifiers are never silently renamed, so pulling updates never breaks an agent that read an earlier version.
 
 **Design principles:** hierarchy before decoration; brand-aware, platform-appropriate, accessible, responsive, and visually deliberate. Reuse small components and contracts rather than copying entire frameworks.
 
@@ -13,13 +22,6 @@ A universal, agent-ready design system for interfaces, presentations, visual ass
 - [Universal design workflows](docs/UNIVERSAL-WORKFLOWS.md) · [Agent task intake](docs/INTAKE.md)
 - [Capability catalog](contracts/catalog.v1.json) · [Canonical route registry](contracts/registry.v1.json)
 - [Design quality workflow](docs/QUALITY-FLOW.md) · [Rendered visual QA](docs/VISUAL-INSPECTION.md)
-
-## Headron ecosystem
-
-Headronist links design intelligence, developer tooling, physical products, and verification into a unified ecosystem:
-
-- **[Headronist Storefront](https://headron.tech/headronist):** Designed tech accessories (MacBook cases, desk mats, iPhone cases, sleeves, watch bands, speakers) made to order with Headronist visual palettes. Browse the [full product shop](https://headron.tech/headronist/#/shop).
-- **[Headron Verification Platform](https://headron.tech):** The trust and verification layer for autonomous AI agents and coding tools.
 
 ## For LLMs, Chat Assistants, and Agents: A Design Tool, Not a Runtime
 
@@ -83,3 +85,10 @@ Commands run from the repository root with Python 3.9+ and use the standard libr
 Headronist is independent of Headron. It supplies design intelligence and reusable presentation contracts; Headron may consume them optionally for design tasks. No vendor-specific design language is mandatory. Favor native capabilities and offline assets where practical.
 
 This repository is a **partial import** of earlier v10–v13 work. Archived demos and some output renderers are not fully present. Inspect registry status before claiming an output format is supported. Machine routing and static lint are not substitutes for rendered visual testing. Playwright and vision-model review are optional integrations; they require explicit installation/configuration and are not silently invoked.
+
+## Related projects
+
+Headronist stands alone and depends on none of these; they use it optionally:
+
+- **[Headron](https://headron.tech):** verification for AI coding agents; may read Headronist contracts for design tasks.
+- **[Headronist Storefront](https://headron.tech/headronist):** made-to-order tech accessories in Headronist palettes.
