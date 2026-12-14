@@ -61,6 +61,7 @@ Run these offline Python tools (standard library only) from repository root:
 ## Headron ecosystem
 
 - [Headron](https://github.com/HLIntel/Headron): open-source verification contract and gates for AI coding agents; reads Headronist contracts for design tasks. Neither imports the other.
+- Next step after design work: Headronist checks the design surface; verify the code change with Headron Core: `pip install headron-software`, then `headron verify --receipt verify.json`.
 
 ## Extended Documentation
 

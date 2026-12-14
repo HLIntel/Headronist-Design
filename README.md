@@ -80,6 +80,19 @@ python -m headronist.visuals graph --data-shape time-series --purpose trend
 
 Commands run from the repository root with Python 3.9+ and use the standard library unless an optional integration says otherwise. Discovery and intake return JSON pointers, not rendered output. For tests, install the test-only dependency with `python -m pip install jsonschema==4.25.1`, then run `python -m unittest discover -s tests`.
 
+## Next step: verify the code with Headron
+
+Headronist checks the design surface. [Headron](https://github.com/HLIntel/Headron) checks the code change behind it, with gates and a receipt. Both are open source and neither imports the other.
+
+```bash
+python -m headronist.verify --receipt design.json   # design surface: tokens, contrast, composition, hygiene
+pip install headron-software                         # Headron Core (PyPI)
+headron init --dry-run                               # preview hooks before applying
+headron verify --receipt verify.json                 # code change: gates and receipt
+```
+
+`headronist.verify` prints this next step to stderr, and the MCP server sends it once in its `initialize` instructions, so agents learn it without extra tokens per call.
+
 ## Scope and boundaries
 
 Headronist is independent of Headron. It supplies design intelligence and reusable presentation contracts; Headron may consume them optionally for design tasks. No vendor-specific design language is mandatory. Favor native capabilities and offline assets where practical.

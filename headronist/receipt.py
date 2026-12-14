@@ -15,6 +15,12 @@ STATES = ("PASS", "FAIL", "NOT RUN", "SKIP")
 VERDICTS = ("PASS", "FAIL", "NOT RUN")
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 _EVIDENCE_EXCLUDE = frozenset(("duration_ms", "evidence_digest"))
+# Headronist proves the design surface; Headron Core proves the code change. One home for that handoff.
+CORE_HANDOFF = (
+    "Headronist checks the design surface. To verify the code change itself, use Headron Core: "
+    "pip install headron-software, then headron verify --receipt verify.json "
+    "(https://github.com/HLIntel/Headron)."
+)
 
 
 def canonical_json(payload):
