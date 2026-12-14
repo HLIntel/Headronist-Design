@@ -152,4 +152,4 @@ python -m headronist.mcp_stdio
 
 ## 7. Ecosystem Cross-Links
 
-- **Headron:** https://github.com/HLIntel/Headron — open-source verification contract and gates for AI coding agents.
+- **Headron:** https://github.com/HLIntel/Headron — open-source verification contract and gates for AI coding agents. After design work, verify the code change with `pip install headron-software` and `headron verify --receipt verify.json`.

@@ -137,10 +137,22 @@ def run_verify(root=ROOT, include_rendered=False):
             entry["why"] = str(why)[:200]
         checks.append(entry)
 
+    def _registry_check():
+        errors = registry.check(registry.load())
+        return ("FAIL", "; ".join(errors[:3])) if errors else ("PASS", None)
+
+    def _quality_check():
+        res = quality_gate.audit()
+        return ("PASS", None) if res["ok"] else ("FAIL", "; ".join(res["errors"][:3]))
+
+    def _hygiene_check():
+        res = hygiene.audit(root)
+        return ("PASS", None) if res["ok"] else ("FAIL", f"{len(res['errors'])} hygiene findings")
+
     record("syntax_parse", "JSON and Python syntax parse", "registry", lambda: _check_syntax_parse(root))
-    record("registry_check", "Registry and aliases resolve", "registry", lambda: ("PASS", None) if not registry.check(registry.load()) else ("FAIL", "; ".join(registry.check(registry.load())[:3])))
-    record("quality_gate", "Static surface and contrast gates", "staticSurface", lambda: (lambda res: ("PASS", None) if res["ok"] else ("FAIL", "; ".join(res["errors"][:3])))(quality_gate.audit()))
-    record("hygiene", "Links, personal paths, and secrets hygiene", "hygiene", lambda: (lambda res: ("PASS", None) if res["ok"] else ("FAIL", f"{len(res['errors'])} hygiene findings"))(hygiene.audit(root)))
+    record("registry_check", "Registry and aliases resolve", "registry", _registry_check)
+    record("quality_gate", "Static surface and contrast gates", "staticSurface", _quality_check)
+    record("hygiene", "Links, personal paths, and secrets hygiene", "hygiene", _hygiene_check)
 
     def _comp_check():
         high = []
@@ -182,6 +194,7 @@ def main(argv=None):
     if args.json or not args.receipt:
         print(json.dumps(rec, sort_keys=True, separators=(",", ":")))
     verdict = rec["verdict"]
+    print(f"headronist verify: {verdict}. {receipt.CORE_HANDOFF}", file=sys.stderr)  # stdout stays pure JSON
     if verdict == "PASS":
         return 0
     if verdict == "NOT RUN":

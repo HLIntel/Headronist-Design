@@ -171,6 +171,7 @@ def dispatch(message):
                 "protocolVersion": "2025-03-26",
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": {"name": "headronist-design", "version": "0.1.0"},
+                "instructions": receipt.CORE_HANDOFF,
             }
         elif method == "ping":
             result = {}
