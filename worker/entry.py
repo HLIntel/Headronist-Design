@@ -1,6 +1,7 @@
 """Cloudflare Python Worker serving the Headronist MCP dispatcher.
 
-Reached only through a service binding from headron.tech/mcp; no public route.
+Deploy behind a gateway that handles transport, origin checks and body limits;
+the worker itself exposes no public route.
 The dispatcher is the same headronist.mcp module the stdio server uses, copied
 into dist/ by build.py so there is one implementation.
 """

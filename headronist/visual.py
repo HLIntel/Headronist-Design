@@ -9,6 +9,9 @@ import json
 import os
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlparse
+
+LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 DEFAULT_VIEWPORTS = {
     "small-mobile": (320, 800), "mobile": (375, 812),
@@ -50,8 +53,9 @@ def capture(url, output_dir="artifacts/headronist-visual", viewports=None):
     return manifest
 
 def vision_review(image_paths, endpoint, model, api_key, prompt=None, timeout=90):
-    if not endpoint.startswith(("https://", "http://")):
-        raise ValueError("Vision endpoint must be an HTTP(S) URL")
+    parsed = urlparse(endpoint)
+    if parsed.scheme != "https" and not (parsed.scheme == "http" and parsed.hostname in LOOPBACK_HOSTS):
+        raise ValueError("Vision endpoint must be HTTPS (plain HTTP only on loopback); it carries an API key and screenshots")
     if not model or not api_key:
         raise ValueError("Model and API key are required")
     paths = [Path(x) for x in image_paths]

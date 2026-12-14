@@ -58,9 +58,7 @@ Run these offline Python tools (standard library only) from repository root:
 
 ## Headron ecosystem
 
-- [Headronist Storefront](https://headron.tech/headronist): Official tech accessories shop (MacBook cases, desk mats, iPhone cases, sleeves, watch bands, speakers).
-- [Product Shop](https://headron.tech/headronist/#/shop): Browse the product catalog.
-- [Headron Platform](https://headron.tech): Verification layer for AI coding agents.
+- [Headron](https://github.com/HLIntel/Headron): open-source verification contract and gates for AI coding agents; reads Headronist contracts for design tasks. Neither imports the other.
 
 ## Extended Documentation
 

@@ -90,5 +90,4 @@ This repository is a **partial import** of earlier v10–v13 work. Archived demo
 
 Headronist stands alone and depends on none of these; they use it optionally:
 
-- **[Headron](https://headron.tech):** verification for AI coding agents; may read Headronist contracts for design tasks.
-- **[Headronist Storefront](https://headron.tech/headronist):** made-to-order tech accessories in Headronist palettes.
+- **[Headron](https://github.com/HLIntel/Headron):** verification for AI coding agents; may read Headronist contracts for design tasks.
