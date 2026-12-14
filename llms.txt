@@ -30,6 +30,8 @@
 - [Website starter](examples/website.html): Clean, responsive landing and marketing starter with semantic landmarks.
 - [Dashboard starter](examples/dashboard.html): Dense, authentic operational dashboard starter.
 - [Design tokens](foundations/tokens.css): Semantic variables for color (`--hd-color-*`), spacing (`--hd-space-*`), radius (`--hd-radius-*`), and typography (`--hd-font-*`).
+- [DESIGN.md](DESIGN.md): Machine-readable design system summary (design.md front matter + prose), generated from `foundations/tokens.css`.
+- [DTCG tokens](foundations/tokens.dtcg.json): The same tokens in W3C Design Tokens format for Style Dictionary, Figma and other tools.
 - [Palettes](foundations/palettes/): Versioned accessible palettes for dark, light, and high-contrast themes.
 - [Asset inventory](assets/manifest.v1.json): Project-original background assets with recorded dimensions and format.
 

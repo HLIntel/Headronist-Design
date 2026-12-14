@@ -20,9 +20,18 @@
   --hd-color-warn-tint: rgb(245 184 61 / .14);
   --hd-color-danger: #f08a78;
   --hd-color-danger-tint: rgb(240 138 120 / .14);
-  --hd-font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  /* Font roles: one home. Local and system faces only, no network fetch. Each stack
+     names a well-hinted face per OS, then a generic fallback. Override any role. */
+  --hd-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --hd-font-display: var(--hd-font-ui);
-  --hd-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --hd-font-editorial: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --hd-font-readable: ui-serif, Charter, "Sitka Text", Cambria, Georgia, serif;
+  --hd-font-humanist: Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", "Trebuchet MS", sans-serif;
+  --hd-font-geometric: Avenir, "Avenir Next LT Pro", Montserrat, Corbel, "URW Gothic", sans-serif;
+  --hd-font-mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --hd-font-code: var(--hd-font-mono);
+  --hd-line-body: 1.55;
+  --hd-tracking-heading: -.025em;
   --hd-radius-sm: .5rem;
   --hd-radius-md: .75rem;
   --hd-radius-lg: 1.25rem;
@@ -150,6 +159,15 @@
   --hd-color-accent-strong: #432775;
   --hd-color-accent-ink: #ffffff;
 }
+}
+
+/* Type pairings, opt-in on <html data-hd-type="...">: swap the display and UI roles
+   together so headings and body stay a deliberate pair. Token names never change. */
+@layer headronist.foundation {
+:root[data-hd-type="editorial"] { --hd-font-display: var(--hd-font-editorial); }
+:root[data-hd-type="humanist"] { --hd-font-ui: var(--hd-font-humanist); --hd-font-display: var(--hd-font-humanist); }
+:root[data-hd-type="geometric"] { --hd-font-display: var(--hd-font-geometric); }
+:root[data-hd-type="technical"] { --hd-font-display: var(--hd-font-mono); --hd-tracking-heading: -.01em; }
 }
 
 /* Reading comfort: even headline lines, no one-word last lines. Zero specificity, any rule overrides. */
