@@ -1,5 +1,5 @@
-// Headronist MCP backend. No routes and no workers.dev URL: only headron.tech/mcp
-// reaches it, through a service binding. Run `python3 worker/build.py` first.
+// Headronist MCP backend. No routes and no workers.dev URL: reach it only through
+// a service binding from your own gateway. Run `python3 worker/build.py` first.
 {
   "name": "headronist-mcp",
   "main": "dist/entry.py",

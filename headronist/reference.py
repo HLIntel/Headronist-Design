@@ -17,6 +17,18 @@ FONT_RE = re.compile(r"(?:font-family)\s*:\s*([^;}]+)", re.I)
 SIZE_RE = re.compile(r"(?:font-size)\s*:\s*([^;}]+)", re.I)
 GAP_RE = re.compile(r"(?:gap|padding|margin)\s*:\s*([^;}]+)", re.I)
 
+
+class _HttpOnlyRedirects(urllib.request.HTTPRedirectHandler):
+    """Follow redirects only to http(s); never to ftp, file or other schemes."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urlparse(newurl).scheme not in ("http", "https"):
+            raise ValueError("Reference redirected to a non-HTTP URL")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(_HttpOnlyRedirects)
+
 class _Markup(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -98,7 +110,7 @@ def read_source(value, allow_network=False):
         if not parsed.hostname:
             raise ValueError("Invalid URL")
         request = urllib.request.Request(value, headers={"User-Agent": "Headronist-Reference/1.0"})
-        with urllib.request.urlopen(request, timeout=10) as response:
+        with _OPENER.open(request, timeout=10) as response:
             if response.status != 200:
                 raise ValueError("Reference returned HTTP %s" % response.status)
             raw = response.read(MAX_BYTES + 1)
