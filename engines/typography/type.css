@@ -1,5 +1,4 @@
 @layer headronist.type {
-:root{--hd-font-ui:system-ui,-apple-system,"Segoe UI",sans-serif;--hd-font-editorial:Georgia,"Times New Roman",serif;--hd-font-code:ui-monospace,SFMono-Regular,Consolas,monospace;--hd-line-body:1.55;--hd-tracking-heading:-.025em}
 :where(.hd-font-ui){font-family:var(--hd-font-ui)}
 :where(.hd-font-editorial){font-family:var(--hd-font-editorial)}
 :where(.hd-font-code){font-family:var(--hd-font-code)}
@@ -14,9 +13,10 @@
 :where(.hd-wrap){overflow-wrap:anywhere;word-break:normal}
 }
 
-/* Font roles are opt-in and use local/system faces; projects may override any role. */
+/* Font role classes. Roles are defined once in foundations/tokens.css. */
 @layer headronist.type {
-:root { --hd-font-display: var(--hd-font-ui); --hd-font-humanist: "Trebuchet MS", Verdana, sans-serif; --hd-font-readable: ui-serif, Georgia, serif; }
+:where(.hd-font-geometric) { font-family: var(--hd-font-geometric); }
+:where(.hd-font-mono) { font-family: var(--hd-font-mono); }
 :where(.hd-font-humanist) { font-family: var(--hd-font-humanist); }
 :where(.hd-font-readable) { font-family: var(--hd-font-readable); }
 :where(.hd-font-display) { font-family: var(--hd-font-display); }

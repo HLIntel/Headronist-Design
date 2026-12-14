@@ -6,7 +6,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
-from . import registry
+from . import designmd, registry
 
 ROOT=Path(__file__).resolve().parents[1]
 def contrast(a,b):
@@ -123,6 +123,8 @@ def audit():
             errors.append("Unresolved alias: " + alias)
     surface = surface_checks(quality)
     errors += surface["errors"]
+    if (ROOT / designmd.TOKENS).is_file():
+        errors += designmd.check(ROOT)
     return {
         "ok": not errors,
         "errors": sorted(set(errors)),
