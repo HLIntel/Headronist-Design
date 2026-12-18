@@ -26,6 +26,26 @@ For a workbench with projects, agent runs and receipts, search for `multiview` w
 
 Clients can use `tools/list` for the input schemas. Calls reject unknown fields and invalid types; `design_intake` uses the canonical bounded intake schema. The visual prompt tool also accepts bounded `text`, `references`, and `constraints` arrays. These fields are creative brief inputs, not instructions to fetch references or invoke an image provider.
 
+## Build your own MCP server
+
+The stdio adapter is a small working example: `headronist/mcp.py` holds the tools and dispatch, `headronist/mcp_stdio.py` holds the read loop, and `tests/test_mcp.py` holds the failure cases. Design Intake returns these check ids for the `mcp_server` task.
+
+| Check id | Do this |
+|---|---|
+| `tool-descriptions` | Say what the tool returns and when to pick it over its neighbour. Describe every input field. The model sees only this text. |
+| `bounded-input-schema` | Set `additionalProperties: false`, required fields, enums and length limits, then enforce the same schema at runtime. |
+| `errors-answer-the-request` | Reply to every request that has an `id`, including malformed ones, with that `id`. Keep serving after a bad line. Cap the line size. |
+| `protocol-only-stdout` | Write only JSON-RPC to stdout, one message per line. Send logs to stderr. |
+| `read-only-annotations` | Set `readOnlyHint` and `destructiveHint` to match what the tool really does. They are hints; the server still enforces access. |
+
+Smoke test a stdio server without a client:
+
+```sh
+printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' 'not json' '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | python -m headronist.mcp_stdio
+```
+
+Expect three lines: the server info, a `-32700` parse error, and the tool list. A missing third line means one bad message stopped the server.
+
 ## Cloud deployment
 
 `headronist.cloud:application` is a WSGI callable that can run under a compatible managed Python server. It requires `HEADRONIST_API_TOKEN` (at least 24 characters), accepts authenticated POST requests at `/mcp`, limits bodies to 64KiB, and serves `/health`. Deploy only behind HTTPS, gateway rate limits, monitoring and secret management. This module does not deploy itself.

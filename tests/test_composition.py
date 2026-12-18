@@ -3,7 +3,7 @@ import re
 import unittest
 from pathlib import Path
 
-from headronist.composition import analyze
+from headronist.composition import analyze, platform_traps
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -24,6 +24,48 @@ class CompositionTests(unittest.TestCase):
     def test_long_heading(self):
         result = analyze("<h1>" + "word " * 16 + "</h1>")
         self.assertIn("heading-length", [w["code"] for w in result["warnings"]])
+
+class PlatformTrapTests(unittest.TestCase):
+    COVER = '<meta name="viewport" content="width=device-width, viewport-fit=cover">'
+    PLAIN = '<meta name="viewport" content="width=device-width">'
+    INSET = "<style>.bar{padding-bottom:env(safe-area-inset-bottom)}</style>"
+    CASES = {
+        "viewport-follow-gap": (
+            "const h = visualViewport.height;",
+            "const h = innerHeight >= tallest ? innerHeight : visualViewport.height;",
+        ),
+        "page-crossfade-ghosting": (
+            "@view-transition { navigation: auto; }",
+            "@view-transition { navigation: none; }",
+        ),
+        "safe-area-without-cover": (PLAIN + INSET, COVER + INSET),
+    }
+
+    def test_each_trap_fires_and_its_fixed_twin_does_not(self):
+        for code, (broken, fixed) in self.CASES.items():
+            with self.subTest(code=code):
+                self.assertEqual(platform_traps(broken), [code])
+                self.assertEqual(platform_traps(fixed), [])
+
+    def test_commented_out_rules_are_ignored(self):
+        self.assertEqual(platform_traps("/* @view-transition { navigation: auto; } */"), [])
+        self.assertEqual(platform_traps("<!-- <script>visualViewport.height</script> -->"), [])
+
+    def test_warning_carries_the_contract_remedy(self):
+        contract = json.loads((ROOT / "contracts/anti-patterns.v1.json").read_text(encoding="utf-8"))
+        remedies = {item["id"]: item["remedy"] for item in contract["antiPatterns"]}
+        for code, (broken, _) in self.CASES.items():
+            with self.subTest(code=code):
+                warning = next(w for w in analyze(broken)["warnings"] if w["code"] == code)
+                self.assertEqual(warning["remedy"], remedies[code])
+
+    def test_shipped_files_are_clean(self):
+        paths = [p for d in ("examples", "components", "engines", "foundations")
+                 for p in (ROOT / d).rglob("*") if p.suffix in {".html", ".css", ".js"}]
+        self.assertGreater(len(paths), 5)
+        for path in paths:
+            with self.subTest(path=path.name):
+                self.assertEqual(platform_traps(path.read_text(encoding="utf-8")), [])
 
 class BlockLibraryTests(unittest.TestCase):
     @classmethod

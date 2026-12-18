@@ -29,7 +29,8 @@
       "priority": 20,
       "tags": [
         "responsive",
-        "components"
+        "components",
+        "web-development"
       ],
       "outputs": [
         "html",
@@ -45,7 +46,13 @@
         "mobile",
         "desktop",
         "tablet",
-        "ipad"
+        "ipad",
+        "mobile-ui",
+        "phone",
+        "touch",
+        "keyboard",
+        "safe-area",
+        "viewport"
       ],
       "outputs": [
         "css"
@@ -108,7 +115,9 @@
       "tags": [
         "transition",
         "shine",
-        "parallax"
+        "parallax",
+        "page-transition",
+        "view-transition"
       ],
       "outputs": [
         "css",
@@ -146,7 +155,11 @@
       "priority": 20,
       "tags": [
         "color",
-        "spacing"
+        "spacing",
+        "design-system",
+        "design-development",
+        "dark-mode",
+        "light-mode"
       ],
       "outputs": [
         "json"
@@ -235,7 +248,10 @@
       "tags": [
         "agent",
         "stdio",
-        "tools"
+        "tools",
+        "mcp-server-development",
+        "tool-schema",
+        "json-rpc"
       ],
       "outputs": [
         "json"

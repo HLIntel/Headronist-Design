@@ -29,7 +29,8 @@
     "Never autoplay audio",
     "Avoid heavy filters, shadow blobs, continuous motion, scroll-jank",
     "Use poster fallback and dimensions for video",
-    "Do not fabricate generated clips or claim rendering"
+    "Do not fabricate generated clips or claim rendering",
+    "Swap whole pages in one frame; crossfade only elements inside a page"
   ],
   "freePaths": [
     "CSS transitions/keyframes",
