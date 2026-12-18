@@ -33,6 +33,29 @@ class IntakeTests(unittest.TestCase):
  def test_motion(self):
   result=route_task({"version":"1","task":"motion","target":"intro"})
   self.assertIn("contracts/motion.v1.json",result["paths"])
+ def test_role_tasks_route_to_their_guidance(self):
+  for task,expected in (("mcp_server",{"mcp"}),("design_system",{"tokens","qualityGate"})):
+   with self.subTest(task=task):
+    self.assertTrue(expected.issubset(route_task({"version":"1","task":task,"target":"x"})["routes"]))
+ def test_mobile_viewport_adds_phone_checks_once(self):
+  from headronist.intake import PHONE_CHECKS
+  for task in ("web","mobile","dashboard"):
+   with self.subTest(task=task):
+    plain=route_task({"version":"1","task":task,"target":"x"})
+    phone=route_task({"version":"1","task":task,"target":"x","constraints":{"viewport":"mobile"}})
+    self.assertIn("responsive",phone["routes"])
+    self.assertTrue({*plain["checks"],*PHONE_CHECKS}.issubset(phone["checks"]))
+    self.assertEqual(len(phone["checks"]),len(set(phone["checks"])))
+  self.assertFalse(set(PHONE_CHECKS)&set(route_task({"version":"1","task":"web","target":"x"})["checks"]))
+ def test_check_ids_are_explained_in_their_doc(self):
+  from pathlib import Path
+  from headronist.intake import CHECKS,PHONE_CHECKS
+  docs=Path(__file__).resolve().parent.parent/"docs"
+  for doc,ids in (("PLATFORM-ADAPTATION.md",("whole-page-swap",*PHONE_CHECKS)),
+    ("CLOUD-MCP.md",CHECKS["mcp_server"]),("REUSE.md",CHECKS["design_system"])):
+   text=(docs/doc).read_text(encoding="utf-8")
+   for check in ids:
+    with self.subTest(doc=doc,check=check):self.assertIn(f"| `{check}` |",text)
  def test_refuses_unknown(self):
   with self.assertRaises(ValueError):route_task({"version":"1","task":"web","target":"x","secret":"x"})
  def test_refuses_invalid_constraints(self):

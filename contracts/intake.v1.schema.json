@@ -37,7 +37,9 @@
         "visual_review",
         "repair",
         "design_memory",
-        "asset_sourcing"
+        "asset_sourcing",
+        "mcp_server",
+        "design_system"
       ],
       "description": "Design task or artifact to route."
     },

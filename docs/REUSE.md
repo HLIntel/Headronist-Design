@@ -19,3 +19,14 @@ Preserve v10–v13 design behavior; change an existing public contract only with
 ## Integration
 
 Pin a commit or release in each consumer. Import the needed CSS or renderer directly. Authentication remains a host-application responsibility. GitHub currently contains only part of the archived v13 package; a planned feature is not a working renderer.
+
+## Design system checks
+
+Design Intake returns these check ids for the `design_system` task.
+
+| Check id | Do this |
+|---|---|
+| `single-token-source` | Edit `foundations/tokens.css` only, then run `python -m headronist.designmd --write`. The quality gate fails when an export drifts. |
+| `contrast-in-both-themes` | Measure text and control colors in dark and light. `python -m headronist.quality_gate --help` lists the color-pair options. |
+| `component-states` | Show default, hover, focus, active, disabled, loading, empty and error where they apply. |
+| `compatible-names` | Add names; do not rename or remove published ones. See [Compatibility](COMPATIBILITY.md). |

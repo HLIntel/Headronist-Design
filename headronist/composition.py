@@ -5,6 +5,21 @@ import json
 from pathlib import Path
 import re
 
+ANTI_PATTERNS = Path(__file__).resolve().parents[1] / "contracts/anti-patterns.v1.json"
+
+def platform_traps(source):
+    """Anti-pattern ids visible in HTML, CSS or JS text. Linked files are not fetched."""
+    text = re.sub(r"<!--.*?-->|/\*.*?\*/", "", source, flags=re.S)
+    viewport = re.search(r"<meta[^>]+name=[\"']?viewport\b[^>]*>", text, re.I)
+    found = []
+    if re.search(r"visualViewport", text) and "innerHeight" not in text:
+        found.append("viewport-follow-gap")
+    if re.search(r"@view-transition\s*\{[^}]*navigation\s*:\s*auto", text, re.I):
+        found.append("page-crossfade-ghosting")
+    if viewport and "safe-area-inset" in text and not re.search(r"viewport-fit\s*=\s*cover", viewport[0], re.I):
+        found.append("safe-area-without-cover")
+    return found
+
 class Analyzer(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -38,6 +53,10 @@ def analyze(html):
     for heading in parser.headings:
         if len(heading.split()) > 14:
             warnings.append({"code": "heading-length", "severity": "review", "words": len(heading.split())})
+    traps = platform_traps(html)
+    if traps:
+        remedies = {item["id"]: item["remedy"] for item in json.loads(ANTI_PATTERNS.read_text(encoding="utf-8"))["antiPatterns"]}
+        warnings.extend({"code": code, "severity": "review", "remedy": remedies[code]} for code in traps)
     return {"status": "advisory", "verified": False, "counts": {"cards": parser.cards, "labels": parser.labels, "effects": parser.effects}, "warnings": warnings}
 
 def main():

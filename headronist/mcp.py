@@ -29,7 +29,7 @@ TOOLS = [
     },
     {
         "name": "design_intake",
-        "description": "Map a structured design brief to recommended routes and source paths. Use this when the task and target are known. The caller implements and reviews the design.",
+        "description": "Map a design brief to routes, checks and source paths. Use when the task and target are known. The caller implements and reviews the design.",
         "inputSchema": INTAKE_SCHEMA,
     },
     {
@@ -82,7 +82,7 @@ TOOLS = [
     },
     {
         "name": "design_composition_check",
-        "description": "Review supplied HTML for composition patterns such as repeated cards and competing headings. Returns advisory findings. Use design_quality_check for static surface and contrast checks.",
+        "description": "Review supplied HTML for repeated cards, competing headings and phone viewport traps. Returns advisory findings. Use design_quality_check for static surface and contrast checks.",
         "inputSchema": {
             "type": "object",
             "properties": {"html": {"description": "HTML source to inspect, supplied inline.", "type": "string"}},

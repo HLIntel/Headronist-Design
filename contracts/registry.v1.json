@@ -18,7 +18,8 @@
       "components/primitives/web.css",
       "engines/typography/type.css",
       "examples/website.html",
-      "docs/QUICK-CREATE.md"
+      "docs/QUICK-CREATE.md",
+      "docs/PLATFORM-ADAPTATION.md"
     ],
     "landing": [
       "examples/hero-workflows.html",
@@ -35,7 +36,10 @@
     ],
     "tokens": [
       "contracts/tokens.v1.schema.json",
-      "headronist/compiler.py"
+      "headronist/compiler.py",
+      "foundations/tokens.css",
+      "headronist/designmd.py",
+      "docs/REUSE.md"
     ],
     "palette": [
       "foundations/palettes/navy.json",
@@ -65,7 +69,9 @@
       "contracts/scenarios.v1.json",
       "contracts/platforms.v1.json",
       "components/primitives/web.css",
-      "examples/website.html"
+      "examples/website.html",
+      "contracts/anti-patterns.v1.json",
+      "docs/PLATFORM-ADAPTATION.md"
     ],
     "typography": [
       "engines/typography/type.css",
@@ -312,7 +318,11 @@
     "image_sources": "assetSourcing",
     "workbench": "multiview",
     "views": "multiview",
-    "drawer": "multiview"
+    "drawer": "multiview",
+    "mobile_ui": "responsive",
+    "phone": "responsive",
+    "mcp_server": "mcp",
+    "design_system": "tokens"
   },
   "status": {
     "visualGeneration": "prompt-brief-only-no-provider-call",
@@ -349,7 +359,7 @@
     "universal": "guidance",
     "discovery": "implemented",
     "localApi": "implemented-local-read-only",
-    "mcp": "initial-stdio-adapter-untested",
+    "mcp": "implemented-stdio-tools-only",
     "cloud": "http-jsonrpc-adapter-not-full-mcp-transport",
     "expertise": "guidance",
     "depth": "design-contract",

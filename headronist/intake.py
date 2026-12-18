@@ -28,7 +28,13 @@ TASK_ROUTES = {
     "repair": ("repair","visualInspection","antiPatterns","qualityGate"),
     "design_memory": ("designMemory","referenceProfile","expertise"),
     "asset_sourcing": ("assetSourcing","image","visualQuality"),
+    "mcp_server": ("mcp","localApi"),
+    "design_system": ("tokens","palette","typography","compat","qualityGate"),
 }
+DEFAULT_CHECKS = ("no-overlap","no-horizontal-overflow","semantic-navigation","reduced-motion","no-fabricated-claims")
+WEB_CHECKS = (*DEFAULT_CHECKS, "whole-page-swap")
+# Each of these is explained in docs/PLATFORM-ADAPTATION.md; a test holds the two together.
+PHONE_CHECKS = ("keyboard-open-and-close","safe-area-insets","touch-targets","input-focus-zoom")
 CHECKS = {
     "slides": ["narrative-and-reading-order", "text-legibility", "export-and-speaker-notes"],
     "presentation": ["narrative-and-reading-order", "text-legibility", "export-and-speaker-notes"],
@@ -37,9 +43,13 @@ CHECKS = {
     "diagram": ["relationship-accuracy", "labels-and-reading-order", "text-alternative"],
     "graph": ["data-and-units", "appropriate-encoding", "text-or-table-alternative"],
     "chart": ["data-and-units", "appropriate-encoding", "text-or-table-alternative"],
+    "web": list(WEB_CHECKS),
+    "website": list(WEB_CHECKS),
+    "mobile": [*WEB_CHECKS, *PHONE_CHECKS],
+    "mcp_server": ["tool-descriptions", "bounded-input-schema", "errors-answer-the-request", "protocol-only-stdout", "read-only-annotations"],
+    "design_system": ["single-token-source", "contrast-in-both-themes", "component-states", "compatible-names"],
     "logo": ["originality-and-rights", "small-size-legibility", "light-dark-and-monochrome"],
 }
-DEFAULT_CHECKS = ("no-overlap","no-horizontal-overflow","semantic-navigation","reduced-motion","no-fabricated-claims")
 MAX_BYTES = 32768
 def check_constraints(c):
     if not isinstance(c,dict) or set(c)-{"viewport","theme","motion","offline","noExternalAssets"}: raise ValueError("Invalid constraints")
@@ -63,6 +73,10 @@ def route(payload):
     reg=registry.load()
     constraints=payload.get("constraints",{})
     extra=[]
+    checks=list(CHECKS.get(task,DEFAULT_CHECKS))
+    if constraints.get("viewport")=="mobile":
+        extra.append("responsive")
+        checks=list(dict.fromkeys((*checks,*PHONE_CHECKS)))
     if constraints.get("theme") in ("light","dark"): extra.append("palette")
     if "motion" in constraints: extra.append("motion")
     if constraints.get("offline") or constraints.get("noExternalAssets"): extra.append("assetSourcing")
@@ -70,7 +84,7 @@ def route(payload):
     paths=list(dict.fromkeys(p for r in routes for p in registry.resolve(r,reg)[1]))
     return {"version":"1","task":task,"target":target,"routes":list(routes),"paths":paths,
             "status":{r:reg["status"].get(r,"unknown") for r in routes},
-            "checks":CHECKS.get(task,list(DEFAULT_CHECKS)),
+            "checks":checks,
             "note":"Routing only; no design rendered or verified."}
 def main(argv=None):
     parser=argparse.ArgumentParser()

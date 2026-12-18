@@ -23,6 +23,15 @@ Headronist documentation is organized by the work an agent or designer is trying
 | Pattern research | [Pattern Research](PATTERN-REFERENCE.md) | patterns, inspiration, implementation |
 | Integration | [Integration Guide](INTEGRATION.md) | CSS, consumers, migration |
 
+## Start by role
+
+| You build | Intake task | Search `design_discover` for | Guide |
+|---|---|---|---|
+| Websites | `web` | `web dev`, `page transition` | [Web and phone checks](PLATFORM-ADAPTATION.md#web-and-phone-checks) |
+| Phone interfaces | `mobile` | `mobile ui`, `keyboard`, `safe area` | [Web and phone checks](PLATFORM-ADAPTATION.md#web-and-phone-checks) |
+| MCP servers | `mcp_server` | `mcp dev`, `tool schema` | [Build your own MCP server](CLOUD-MCP.md#build-your-own-mcp-server) |
+| Design systems | `design_system` | `design system`, `dark mode` | [Design system checks](REUSE.md#design-system-checks) |
+
 ## Visual assets and data graphics
 
 | Topic | Guide | Search tags |
